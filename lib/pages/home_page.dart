@@ -18,8 +18,22 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: 
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.large(
+           title: const Text('KidzPlay', style: TextStyle(fontWeight: FontWeight.bold, backgroundColor: Colors.blue),),
+           backgroundColor: Colors.green,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.settings),
+                onPressed: () {},
+              )
+            ],
+          ),
+        ],
+
+      ),
     );
   }
 }
