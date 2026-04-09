@@ -30,7 +30,7 @@ class HomePage extends StatelessWidget {
             pinned: true,
             backgroundColor: Theme.of(context).canvasColor,
             surfaceTintColor: Theme.of(context).canvasColor,
-            title: const Text('KidzPlay', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 42 ),),
+            title: const Text('TODO', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 42 ),),
             // flexibleSpace: FlexibleSpaceBar(
             //   title: const Text('KidzPlay', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 32 ),),
             //   titlePadding: EdgeInsetsDirectional.only(start: 20, bottom: 50),
@@ -62,12 +62,11 @@ class HomePage extends StatelessWidget {
           SliverPadding(
             padding: const EdgeInsets.all(24.0),
             sliver: SliverGrid(
-              
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 390,
+                maxCrossAxisExtent: 500,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
-                childAspectRatio: 1.4
+                childAspectRatio: 1.5
               ),
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
@@ -75,7 +74,7 @@ class HomePage extends StatelessWidget {
                     return Hero(
                       tag: game.title,
                       child: Card(
-                        clipBehavior: Clip.antiAlias,
+                        // clipBehavior: Clip.antiAlias,
                         color: Theme.of(context).colorScheme.surface,
                         child: Stack(
                           alignment: AlignmentGeometry.center,
@@ -106,8 +105,7 @@ class HomePage extends StatelessWidget {
                                     textAlign: TextAlign.center,
                                   ),
                                   //spacer
-                                  const SizedBox(height: 16),
-                                  //game description
+                                  const SizedBox(height: 32),
                                   // Text(
                                   //   game.description,
                                   //   style: TextStyle(
@@ -116,26 +114,48 @@ class HomePage extends StatelessWidget {
                                   //     )
                                   // )
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                     children: [
-                                  OutlinedButton.icon(
-                                    onPressed: () {}, 
-                                    icon: const Icon(Icons.info),
-                                    label: const Text('Info'),
-                                    ),
-                                    FilledButton.icon(
-                                      onPressed: () {}, 
-                                      icon: Icon(Icons.play_circle_fill),
-                                      label: const Text('Play'),
-                                      )
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () {
+                                        showGeneralDialog(
+                                          context: context, 
+                                          barrierDismissible: true,
+                                          barrierLabel: '',
+                                          transitionDuration: const Duration(milliseconds: 400),
+                                          transitionBuilder: ( context,  anim1,  anim2, child) {
+                                            final curvedValue = Curves.easeInOutBack.transform(anim1.value) - 1.0;
+                                    
+                                            return Transform(transform: Matrix4.translationValues(0.0, curvedValue * 100, 0.0), child: Opacity(opacity: anim1.value, child: child));
+                                          },
+                                          pageBuilder: (context, anim1, anim2) {
+                                            return AlertDialog(
+                                              title: Text('${game.title} Information'),
+                                              content: Text(game.description),
+                                              actions: [
+                                                Center(child: FilledButton.icon(onPressed: () { Navigator.pop(context);}, icon: Icon(Icons.cancel_outlined), label: Text('Close')))
+                                              ],
+                                            );
+                                          }
+                                          );
+                                      }, 
+                                      icon: const Icon(Icons.info),
+                                      label: const Text('Info'),
+                                      ),
+                                  ),
+                                  const SizedBox(width: 24),
+                                  Expanded(
+                                      child: FilledButton.icon(
+                                        onPressed: () {}, 
+                                        icon: Icon(Icons.play_circle_fill),
+                                        label: const Text('Play'),
+                                        ),
+                                    )
 
                                     ],
                                   ),
-                                  // FilledButton.icon(
-                                  //   onPressed: () {}, 
-                                  //   icon: const Icon(Icons.play_arrow),
-                                  //   label: const Text('Play'),
-                                  //   )
+                                  
                               ],
                               ),
                             ),
