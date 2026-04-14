@@ -8,37 +8,41 @@ class HomePage extends StatelessWidget {
   HomePage({super.key});
 
   final List<GameInfo> games = [
-    // GameInfo(
-    //   title: 'Dots & Boxes',
-    //   description: 'Aaaaaaaa aaaaaaaaa',
-    //   icon: Icons.grid_4x4,
-    //   color: Colors.orange,
-    // ),
-    // GameInfo(
-    //   title: 'Tic-Tac-Toe',
-    //   description: 'Quick Logic Game',
-    //   icon: Icons.close,
-    //   color: Colors.blue,
-    // ),
+    GameInfo(
+      title: 'Dots & Boxes',
+      description: 'Aaaaaaaa aaaaaaaaa',
+      icon: Icons.grid_4x4,
+      color: Colors.orange,
+      page: Scaffold(),
+    ),
+    GameInfo(
+      title: 'Tic-Tac-Toe',
+      description: 'Quick Logic Game',
+      icon: Icons.close,
+      color: Colors.blue,
+      page: Scaffold(),
+    ),
     GameInfo(
       title: 'Memory Match',
       description: 'Visual Memory Game',
-      icon: Icons.amp_stories,
+      icon: Icons.psychology,
       color: Colors.purple,
       page: MemoryMatch(),
     ),
-    // GameInfo(
-    //   title: 'Retro Snake',
-    //   description: 'Reflexes & Skill Game',
-    //   icon: Icons.gesture,
-    //   color: Colors.green,
-    // ),
-    // GameInfo(
-    //   title: 'Simon Says',
-    //   description: 'Rythmic Memory Game',
-    //   icon: Icons.touch_app,
-    //   color: Colors.red,
-    // ),
+    GameInfo(
+      title: 'Retro Snake',
+      description: 'Reflexes & Skill Game',
+      icon: Icons.gesture,
+      color: Colors.green,
+      page: Scaffold(),
+    ),
+    GameInfo(
+      title: 'Simon Says',
+      description: 'Rythmic Memory Game',
+      icon: Icons.touch_app,
+      color: Colors.red,
+      page: Scaffold(),
+    ),
   ];
 
   Widget _buildAnimatedCircle({

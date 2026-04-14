@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kidz_play/components/flip_card.dart';
 
 class MemoryMatch extends StatefulWidget {
   const MemoryMatch({super.key});
@@ -9,6 +10,26 @@ class MemoryMatch extends StatefulWidget {
 
 class _MemoryMatchState extends State<MemoryMatch> {
   final List<String> emojis = ["🍎", "🐶", "🚀", "🎸", "🍕", "🍦", "🦁", "🏎️"];
+  late List<String> items = [];
+
+  late List<bool> cardFlipped;
+
+  @override
+  void initState() {
+    super.initState();
+    _resetGame();
+  }
+
+  void _resetGame() {
+    items = [...emojis, ...emojis]..shuffle();
+    cardFlipped = List.generate(16, (index) => false);
+  }
+
+  void _cardTap(int i) {
+    setState(() {
+      cardFlipped[i] = !cardFlipped[i];
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,28 +62,44 @@ class _MemoryMatchState extends State<MemoryMatch> {
       ),
 
       backgroundColor: Theme.of(context).canvasColor,
-      body: Column(
-        children: [
-          Expanded(
-            child: GridView.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-              ),
-              itemCount: 16,
-              itemBuilder: (context, i) {
-                return GestureDetector(
-                  onTap: () {},
-                  child: Card(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    child: Center(child: Text(emojis[i])),
-                  ),
-                );
-              },
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(12.0),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
             ),
+            itemCount: 16,
+            itemBuilder: (context, i) {
+              return GestureDetector(
+                onTap: () {
+                  _cardTap(i);
+                },
+                child: FlipCard(
+                  isFlipped: cardFlipped[i],
+                  front: Card(
+                    elevation: 8.0,
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    child: Center(
+                      child: Text('?', style: TextStyle(fontSize: 24.0)),
+                    ),
+                  ),
+                  back: Card(
+                    elevation: 8.0,
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    child: Center(
+                      child: Text(items[i], style: TextStyle(fontSize: 24.0)),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
