@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:kidz_play/models/game_info.dart';
-import 'package:kidz_play/settings_state.dart';
-import 'package:kidz_play/components/pulsing_circle.dart';
+import 'package:brain_bites/models/game_info.dart';
+import 'package:brain_bites/pages/settings_page.dart';
+import 'package:brain_bites/settings_state.dart';
+import 'package:brain_bites/components/pulsing_circle.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'memory_match.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   HomePage({super.key});
 
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
   final List<GameInfo> games = [
     GameInfo(
       title: 'Dots & Boxes',
@@ -45,6 +52,17 @@ class HomePage extends StatelessWidget {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    // _initScreen();
+  }
+
+  void _initScreen() async {
+    await Future.delayed(const Duration(seconds: 1));
+    FlutterNativeSplash.remove();
+  }
+
   Widget _buildAnimatedCircle({
     double? top,
     double? bottom,
@@ -82,7 +100,7 @@ class HomePage extends StatelessWidget {
             backgroundColor: Theme.of(context).canvasColor,
             surfaceTintColor: Theme.of(context).canvasColor,
             title: const Text(
-              'KidzPlay',
+              'BrainBites',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 42),
             ),
             shape: Border(
@@ -94,7 +112,12 @@ class HomePage extends StatelessWidget {
             actions: [
               IconButton(
                 icon: const Icon(Icons.settings_outlined),
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SettingsPage()),
+                  );
+                },
                 style: IconButton.styleFrom(
                   backgroundColor: Theme.of(context).primaryColor,
                   foregroundColor: Theme.of(

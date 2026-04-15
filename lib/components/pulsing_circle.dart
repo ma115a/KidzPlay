@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kidz_play/settings_state.dart';
+import 'package:brain_bites/settings_state.dart';
 
 class PulsingCircle extends StatefulWidget {
   final double size;
@@ -13,7 +13,7 @@ class PulsingCircle extends StatefulWidget {
     required this.color,
     this.delay = Duration.zero,
     required this.duration,
-    required this.maxProgressScale
+    required this.maxProgressScale,
   });
   @override
   State<PulsingCircle> createState() => _PulsingCircleState();

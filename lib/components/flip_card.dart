@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:brain_bites/settings_state.dart';
 
 class FlipCard extends StatelessWidget {
   final bool isFlipped;
@@ -15,7 +16,9 @@ class FlipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: isFlipped ? 3.14159 : 0),
-      duration: const Duration(milliseconds: 400),
+      duration: animationsEnabled.value
+          ? const Duration(milliseconds: 400)
+          : Duration.zero,
       builder: (context, angle, child) {
         final isFrontSide = angle < 3.14159 / 2;
 
