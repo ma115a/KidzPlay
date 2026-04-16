@@ -181,42 +181,116 @@ class _MemoryMatchState extends State<MemoryMatch> {
                   horizontal: 16.0,
                   vertical: 12.0,
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 16.0),
+                padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12.0),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(20.0),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.5),
                     width: 2.0,
                   ),
                 ),
                 child: Column(
-                  spacing: 16.0,
                   children: [
+                    // Header Section
                     Row(
-                      spacing: 8.0,
                       children: [
-                        Icon(Icons.info_outline),
-                        Text(
-                          'Find the pairs with minumum number of steps!',
-                          style: TextStyle(
-                            fontSize: 14.0,
-                            color: Theme.of(context).colorScheme.onSurface,
+                        CircleAvatar(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          child: const Icon(
+                            Icons.psychology,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Memory Trainer',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                'Find all pairs with the fewest moves!',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    Divider(
-                      color: Theme.of(context).colorScheme.secondary,
-                      height: 1.0,
-                      thickness: 1.0,
-                    ),
-                    Row(
-                      spacing: 8.0,
-                      children: [
-                        Icon(Icons.touch_app),
-                        Text('Number of moves: $numberOfSteps'),
-                      ],
+                    const SizedBox(height: 16),
+
+                    // Stats Section
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surface.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          // Move Counter
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.touch_app,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Moves: $numberOfSteps',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                          // Divider
+                          Container(
+                            width: 1,
+                            height: 20,
+                            color: Colors.grey.withValues(alpha: 0.3),
+                          ),
+                          // Progress Indicator
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.extension,
+                                color: Theme.of(context).colorScheme.secondary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Pairs: ${matched.where((m) => m).length ~/ 2} / 8',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

@@ -1,3 +1,4 @@
+import 'package:brain_bites/pages/tic_tac_toe.dart';
 import 'package:flutter/material.dart';
 import 'package:brain_bites/models/game_info.dart';
 import 'package:brain_bites/pages/settings_page.dart';
@@ -27,7 +28,7 @@ class _HomePageState extends State<HomePage> {
       description: 'Quick Logic Game',
       icon: Icons.close,
       color: Colors.blue,
-      page: Scaffold(),
+      page: TicTacToe(),
     ),
     GameInfo(
       title: 'Memory Match',
@@ -55,12 +56,6 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    // _initScreen();
-  }
-
-  void _initScreen() async {
-    await Future.delayed(const Duration(seconds: 1));
-    FlutterNativeSplash.remove();
   }
 
   Widget _buildAnimatedCircle({
