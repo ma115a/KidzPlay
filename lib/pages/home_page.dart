@@ -1,3 +1,4 @@
+import 'package:brain_bites/pages/snake_page.dart';
 import 'package:brain_bites/pages/tic_tac_toe.dart';
 import 'package:flutter/material.dart';
 import 'package:brain_bites/models/game_info.dart';
@@ -42,7 +43,7 @@ class _HomePageState extends State<HomePage> {
       description: 'Reflexes & Skill Game',
       icon: Icons.gesture,
       color: Colors.green,
-      page: Scaffold(),
+      page: RetroSnake(),
     ),
     GameInfo(
       title: 'Simon Says',
