@@ -22,7 +22,13 @@ class SnakePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (size.width / 15) * 0.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final Path path = Path();
 
     final double cellW = size.width / 15;
     final double cellH = size.height / 15;
@@ -37,6 +43,7 @@ class SnakePainter extends CustomPainter {
       foodPaint,
     );
 
+    List<Offset> points = [];
     for (int i = 0; i < snake.length; i++) {
       double x, y;
       if (i == 0) {
@@ -45,20 +52,35 @@ class SnakePainter extends CustomPainter {
       } else {
         double diffX = snake[i - 1].dx - snake[i].dx;
         double diffY = snake[i - 1].dy - snake[i].dy;
-
         x = (snake[i].dx + (diffX * moveProgress)) * cellW;
         y = (snake[i].dy + (diffY * moveProgress)) * cellH;
       }
-
-      double wobble = sin((wobbleProgress * pi * 2) + (i * 0.8)) * 3.0;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x + 1, y + 1 + wobble, cellW - 2, cellH - 2),
-          const Radius.circular(6),
-        ),
-        paint,
-      );
+      double damping = i == 0 ? 0.0 : 1.0;
+      double wave = sin((wobbleProgress * pi * 2) - (i * 10)) * 2.0 * damping;
+      y += direction.dx.abs() * wave;
+      x += direction.dy.abs() * wave;
+      points.add(Offset(x + cellW / 2, y + cellH / 2));
     }
+
+    path.moveTo(points.first.dx, points.first.dy);
+
+    for (int i = 0; i < points.length - 1; i++) {
+      var xc = (points[i].dx + points[i + 1].dx) / 2;
+      var yc = (points[i].dy + points[i + 1].dy) / 2;
+      path.quadraticBezierTo(points[i].dx, points[i].dy, xc, yc);
+    }
+
+    path.lineTo(points.last.dx, points.last.dy);
+
+    canvas.drawPath(path, paint);
+
+    final headPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    double headRadius = (cellW / 2) * 0.7;
+
+    canvas.drawCircle(points.first, headRadius, headPaint);
   }
 
   @override
