@@ -161,6 +161,21 @@ class _MemoryMatchState extends State<MemoryMatch> {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
         ),
+        actions: [
+          FilledButton.icon(
+            onPressed: () {
+              setState(_resetGame);
+            },
+            icon: Icon(Icons.restart_alt_outlined),
+            label: Text('Restart'),
+            style: ButtonStyle(
+              padding: WidgetStateProperty.all(
+                EdgeInsets.symmetric(horizontal: 12.0),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8.0),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2.0),
           child: Divider(
@@ -388,14 +403,14 @@ class _MemoryMatchState extends State<MemoryMatch> {
               ),
 
               //reset button
-              Container(
-                margin: EdgeInsets.only(bottom: 22.0),
-                child: FilledButton.icon(
-                  icon: Icon(Icons.restart_alt_outlined),
-                  onPressed: () => setState(_resetGame),
-                  label: const Text('Reset Game'),
-                ),
-              ),
+              //   Container(
+              //     margin: EdgeInsets.only(bottom: 22.0),
+              //     child: FilledButton.icon(
+              //       icon: Icon(Icons.restart_alt_outlined),
+              //       onPressed: () => setState(_resetGame),
+              //       label: const Text('Reset Game'),
+              //     ),
+              //   ),
             ],
           ),
 

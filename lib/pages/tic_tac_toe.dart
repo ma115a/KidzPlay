@@ -225,6 +225,21 @@ class _TicTacToeState extends State<TicTacToe> {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
         ),
+        actions: [
+          FilledButton.icon(
+            onPressed: () {
+              setState(_reset);
+            },
+            icon: Icon(Icons.restart_alt_outlined),
+            label: Text('Restart'),
+            style: ButtonStyle(
+              padding: WidgetStateProperty.all(
+                EdgeInsets.symmetric(horizontal: 12.0),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8.0),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2.0),
           child: Divider(
@@ -399,14 +414,14 @@ class _TicTacToeState extends State<TicTacToe> {
                 ),
               ),
 
-              Container(
-                margin: EdgeInsets.only(bottom: 22.0),
-                child: FilledButton.icon(
-                  icon: Icon(Icons.restart_alt_outlined),
-                  onPressed: _reset,
-                  label: const Text('Reset Game'),
-                ),
-              ),
+              //   Container(
+              //     margin: EdgeInsets.only(bottom: 22.0),
+              //     child: FilledButton.icon(
+              //       icon: Icon(Icons.restart_alt_outlined),
+              //       onPressed: _reset,
+              //       label: const Text('Reset Game'),
+              //     ),
+              //   ),
             ],
           ),
 
