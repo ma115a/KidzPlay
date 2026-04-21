@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:brain_bites/settings_state.dart';
 import 'package:flutter/material.dart';
 
 class SnakePainter extends CustomPainter {
@@ -8,6 +9,7 @@ class SnakePainter extends CustomPainter {
   final double moveProgress;
   final Offset direction;
   final Color color;
+  final Offset? previousTail;
 
   final Offset food;
 
@@ -18,6 +20,7 @@ class SnakePainter extends CustomPainter {
     this.direction,
     this.color,
     this.food,
+    this.previousTail,
   );
 
   @override
@@ -39,7 +42,7 @@ class SnakePainter extends CustomPainter {
 
     canvas.drawCircle(
       Offset(food.dx * cellW + (cellW / 2), food.dy * cellH + (cellH / 2)),
-      (cellW / 2) - 4 + pulse,
+      (cellW / 2) - 4 + (animationsEnabled.value ? pulse : 0),
       foodPaint,
     );
 
@@ -56,10 +59,25 @@ class SnakePainter extends CustomPainter {
         y = (snake[i].dy + (diffY * moveProgress)) * cellH;
       }
       double damping = i == 0 ? 0.0 : 1.0;
-      double wave = sin((wobbleProgress * pi * 2) - (i * 10)) * 2.0 * damping;
-      y += direction.dx.abs() * wave;
-      x += direction.dy.abs() * wave;
+      double wave = sin((wobbleProgress * pi * 2) - (i * 3)) * 2.0 * damping;
+      y += direction.dx.abs() * (animationsEnabled.value ? wave : 1);
+      x += direction.dy.abs() * (animationsEnabled.value ? wave : 1);
       points.add(Offset(x + cellW / 2, y + cellH / 2));
+    }
+    if (previousTail != null) {
+      double diffX = snake.last.dx - previousTail!.dx;
+      double diffY = snake.last.dy - previousTail!.dy;
+
+      double tx = (previousTail!.dx + (diffX * moveProgress)) * cellW;
+      double ty = (previousTail!.dy + (diffY * moveProgress)) * cellH;
+
+      // Match the wobble for the tail segment
+      double tailWave =
+          sin((wobbleProgress * pi * 2) - (snake.length * 3.0)) * 2.0;
+      ty += direction.dx.abs() * (animationsEnabled.value ? tailWave : 1);
+      tx += direction.dy.abs() * (animationsEnabled.value ? tailWave : 1);
+
+      points.add(Offset(tx + cellW / 2, ty + cellH / 2));
     }
 
     path.moveTo(points.first.dx, points.first.dy);
@@ -81,6 +99,34 @@ class SnakePainter extends CustomPainter {
     double headRadius = (cellW / 2) * 0.7;
 
     canvas.drawCircle(points.first, headRadius, headPaint);
+
+    if (points.isNotEmpty) {
+      final eyePaint = Paint()..color = Colors.white;
+      final pupilPaint = Paint()..color = Colors.black;
+
+      double lookX = direction.dx * (headRadius * 0.4);
+      double lookY = direction.dy * (headRadius * 0.4);
+
+      double sideX = direction.dy.abs() * (headRadius * 0.35);
+      double sideY = direction.dx.abs() * (headRadius * 0.35);
+
+      for (int side = -1; side <= 1; side += 2) {
+        Offset eyeCenter = Offset(
+          points.first.dx + lookX + (sideX * side),
+          points.first.dy + lookY + (sideY * side),
+        );
+
+        canvas.drawCircle(eyeCenter, headRadius * 0.2, eyePaint);
+        canvas.drawCircle(
+          Offset(
+            eyeCenter.dx + (direction.dx * 1.5),
+            eyeCenter.dy + (direction.dy * 1.5),
+          ),
+          headRadius * 0.1,
+          pupilPaint,
+        );
+      }
+    }
   }
 
   @override

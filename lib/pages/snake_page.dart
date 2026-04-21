@@ -18,12 +18,11 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
 
   final _random = Random();
 
-  List<Offset> _snake = [
-    Offset(7, 7),
-    Offset(7, 8),
-    Offset(7, 9),
-    Offset(7, 10),
-  ];
+  double _currentSpeedMs = 600.0;
+  final double _minSpeedMs = 150.0;
+  final double _speedStep = 30.0;
+
+  List<Offset> _snake = [Offset(7, 7), Offset(7, 8)];
   Offset _direction = Offset(0, -1);
 
   bool _isGameOver = false;
@@ -33,6 +32,7 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
   Offset _nextDirection = Offset(0, -1);
 
   Offset _food = Offset(10, 10);
+  Offset? _previousTail;
 
   late AnimationController _moveController;
   late AnimationController _wobbleController;
@@ -52,6 +52,69 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
     });
   }
 
+  void _showEndDialog() {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierLabel: '',
+      transitionDuration: animationsEnabled.value
+          ? const Duration(milliseconds: 400)
+          : Duration.zero,
+      transitionBuilder: (context, anim1, anim2, child) {
+        if (!animationsEnabled.value) {
+          return child;
+        }
+        final curvedValue = Curves.easeInOutBack.transform(anim1.value) - 1.0;
+
+        return Transform(
+          transform: Matrix4.translationValues(0.0, curvedValue * 100, 0.0),
+          child: Opacity(opacity: anim1.value, child: child),
+        );
+      },
+      pageBuilder: (context, anim1, anim2) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+          title: const Column(
+            children: [
+              Icon(Icons.emoji_events_outlined, size: 64),
+              SizedBox(height: 16),
+              Text('Amazing Job', textAlign: TextAlign.center),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Number of food eaten: $_score',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18.0),
+              ),
+              Text(
+                'Snake length: ${_snake.length}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18.0),
+              ),
+            ],
+          ),
+          actions: [
+            Center(
+              child: FilledButton.icon(
+                icon: const Icon(Icons.replay),
+                onPressed: () {
+                  Navigator.pop(context);
+                  setState(_resetGame);
+                },
+                label: const Text('Play Again'),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _moveSnake() {
     setState(() {
       _direction = _nextDirection;
@@ -62,6 +125,8 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
           newHead.dy >= _rowCount) {
         _isGameOver = true;
         _moveController.stop();
+        _wobbleController.stop();
+        _showEndDialog();
         return;
       }
 
@@ -76,15 +141,39 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
       if (newHead == _food) {
         _score++;
         _generateFood();
+        _previousTail = null;
+
+        setState(() {
+          if (_currentSpeedMs > _minSpeedMs) {
+            _currentSpeedMs -= _speedStep;
+            _moveController.duration = Duration(
+              milliseconds: _currentSpeedMs.toInt(),
+            );
+          }
+        });
       } else {
-        _snake.removeLast();
+        _previousTail = _snake.removeLast();
       }
     });
+  }
+
+  void _resetGame() {
+    _generateFood();
+    _snake = [Offset(7, 7), Offset(7, 8), Offset(7, 9)];
+    _direction = Offset(0, -1);
+    _isGameOver = false;
+    _nextDirection = Offset(0, -1);
+    _score = 0;
+    _currentSpeedMs = 600.0;
+    _moveController.duration = Duration(milliseconds: _currentSpeedMs.toInt());
+    _moveController.forward(from: 0);
+    _wobbleController.repeat();
   }
 
   @override
   void initState() {
     super.initState();
+    _generateFood();
     _wobbleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -93,9 +182,7 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
     _moveController =
         AnimationController(
           vsync: this,
-          duration: animationsEnabled.value
-              ? const Duration(milliseconds: 600)
-              : const Duration(milliseconds: 100),
+          duration: Duration(milliseconds: _currentSpeedMs.toInt()),
         )..addStatusListener((status) {
           if (status == AnimationStatus.completed) {
             _moveSnake();
@@ -134,6 +221,21 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
         ),
+        actions: [
+          FilledButton.icon(
+            onPressed: () {
+              setState(_resetGame);
+            },
+            icon: Icon(Icons.restart_alt_outlined),
+            label: Text('Restart'),
+            style: ButtonStyle(
+              padding: WidgetStateProperty.all(
+                EdgeInsets.symmetric(horizontal: 12.0),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8.0),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2.0),
           child: Divider(
@@ -146,64 +248,141 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
       body: Stack(
         children: [
           Column(
+            spacing: 0.0,
             children: [
-              Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 12.0,
-                ),
-                padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primaryContainer.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(20.0),
-                  border: Border.all(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.5),
-                    width: 2.0,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Row(
+              Expanded(
+                flex: 2,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 12.0,
+                    ),
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(20.0),
+                      border: Border.all(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.5),
+                        width: 2.0,
+                      ),
+                    ),
+                    child: Column(
                       children: [
-                        CircleAvatar(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
-                          child: const Icon(
-                            Icons.gesture,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            children: [
-                              Text(
-                                'Retro Snake',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
+                              child: const Icon(
+                                Icons.psychology,
+                                color: Colors.white,
+                                size: 20,
                               ),
-                              Text(
-                                'Retro Snake long text placeholder',
-                                style: TextStyle(fontSize: 12),
+                            ),
+                            const SizedBox(width: 12.0),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    "Retro Snake",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16.0,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Go as long as you can',
+                                    style: TextStyle(fontSize: 12.0),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16.0),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surface.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(20.0),
+                            border: Border.all(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.2),
+                              width: 2.0,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              // 1. Score Group
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.star,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    size: 24,
+                                  ),
+                                  const SizedBox(width: 8.0),
+                                  Text(
+                                    'Score: $_score',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18.0,
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              // 2. The Vertical Divider
+                              Container(
+                                width: 1.5,
+                                height: 24,
+                                color: Theme.of(
+                                  context,
+                                ).dividerColor.withValues(alpha: 0.3),
+                              ),
+
+                              // 3. Size Group
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.straighten,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.secondary,
+                                    size: 24.0,
+                                  ),
+                                  const SizedBox(width: 8.0),
+                                  Text(
+                                    'Size: ${_snake.length}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                  ],
+                  ),
                 ),
               ),
               Expanded(
+                flex: 5,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 450),
                   child: Padding(
@@ -247,6 +426,7 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
                                     _direction,
                                     Colors.green,
                                     _food,
+                                    _previousTail,
                                   ),
                                 );
                               },
@@ -258,49 +438,63 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
                   ),
                 ),
               ),
-
-              Container(
-                padding: const EdgeInsets.only(bottom: 40),
-                child: Column(
-                  children: [
-                    IconButton.filled(
-                      onPressed: () {
-                        setState(() {
-                          _nextDirection = Offset(0, -1);
-                        });
-                      },
-                      icon: Icon(Icons.keyboard_arrow_up),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton.filled(
-                          onPressed: () {
-                            setState(() {
-                              _nextDirection = Offset(-1, 0);
-                            });
-                          },
-                          icon: Icon(Icons.keyboard_arrow_left),
-                        ),
-                        IconButton.filled(
-                          onPressed: () {
-                            setState(() {
-                              _nextDirection = Offset(1, 0);
-                            });
-                          },
-                          icon: Icon(Icons.keyboard_arrow_right),
-                        ),
-                      ],
-                    ),
-                    IconButton.filled(
-                      onPressed: () {
-                        setState(() {
-                          _nextDirection = Offset(0, 1);
-                        });
-                      },
-                      icon: Icon(Icons.keyboard_arrow_down),
-                    ),
-                  ],
+              Expanded(
+                flex: 3,
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      //up
+                      IconButton.filled(
+                        onPressed: () {
+                          setState(() {
+                            if (_direction.dy == 0) {
+                              _nextDirection = Offset(0, -1);
+                            }
+                          });
+                        },
+                        icon: Icon(Icons.keyboard_arrow_up, size: 48),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          //left
+                          IconButton.filled(
+                            onPressed: () {
+                              setState(() {
+                                if (_direction.dx == 0) {
+                                  _nextDirection = Offset(-1, 0);
+                                }
+                              });
+                            },
+                            icon: Icon(Icons.keyboard_arrow_left, size: 48),
+                          ),
+                          //right
+                          IconButton.filled(
+                            onPressed: () {
+                              setState(() {
+                                if (_direction.dx == 0) {
+                                  _nextDirection = Offset(1, 0);
+                                }
+                              });
+                            },
+                            icon: Icon(Icons.keyboard_arrow_right, size: 48),
+                          ),
+                        ],
+                      ),
+                      //down
+                      IconButton.filled(
+                        onPressed: () {
+                          setState(() {
+                            if (_direction.dy == 0) {
+                              _nextDirection = Offset(0, 1);
+                            }
+                          });
+                        },
+                        icon: Icon(Icons.keyboard_arrow_down, size: 48),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
