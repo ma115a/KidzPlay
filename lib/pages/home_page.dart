@@ -1,3 +1,4 @@
+import 'package:brain_bites/pages/simon_says_page.dart';
 import 'package:brain_bites/pages/snake_page.dart';
 import 'package:brain_bites/pages/tic_tac_toe.dart';
 import 'package:flutter/material.dart';
@@ -50,7 +51,7 @@ class _HomePageState extends State<HomePage> {
       description: 'Rythmic Memory Game',
       icon: Icons.touch_app,
       color: Colors.red,
-      page: Scaffold(),
+      page: SimonSays(),
     ),
   ];
 

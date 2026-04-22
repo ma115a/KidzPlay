@@ -1,0 +1,279 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+class SimonSays extends StatefulWidget {
+  const SimonSays({super.key});
+
+  @override
+  State<SimonSays> createState() => _SimonSaysState();
+}
+
+class _SimonSaysState extends State<SimonSays> {
+  final int _numberOfBoxes = 9;
+  List<int> _sequence = [];
+  List<int> _userSequence = [];
+  bool _isSequencePlaying = false;
+  int? _highlighted;
+  final Random _random = Random();
+
+  String _gameStatus = "Press Start button...";
+  int _level = 1;
+  bool _gameStarted = false;
+
+  void _startGame() {
+    _gameStarted = true;
+    _sequence = [];
+    _nextRound();
+  }
+
+  void _nextRound() {
+    _userSequence = [];
+    _sequence.add(_random.nextInt(_numberOfBoxes));
+    setState(() {
+      _gameStatus = "Watch carefully...";
+    });
+    _playSequence();
+  }
+
+  void _playSequence() async {
+    setState(() {
+      _isSequencePlaying = true;
+    });
+
+    for (int step in _sequence) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      setState(() {
+        _highlighted = step;
+      });
+      await Future.delayed(const Duration(milliseconds: 500));
+      setState(() {
+        _highlighted = null;
+      });
+      setState(() {
+        _isSequencePlaying = false;
+        _gameStatus = 'Your Turn!';
+      });
+    }
+  }
+
+  Widget _buildButton(int i, Color color) {
+    bool isButtonLit = _highlighted == i;
+    return GestureDetector(
+      onTapDown: (_) {},
+      onTapUp: (_) {},
+      child: AnimatedContainer(
+        curve: Curves.linear,
+        duration: const Duration(milliseconds: 100),
+        margin: const EdgeInsets.all(8.0),
+        decoration: BoxDecoration(
+          color: isButtonLit
+              ? color.withValues(alpha: 1.0)
+              : color.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: isButtonLit
+              ? [BoxShadow(color: color, blurRadius: 20)]
+              : [],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leadingWidth: 110,
+        centerTitle: true,
+        title: const Text(
+          'Simon Says',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+        ),
+        leading: TextButton.icon(
+          icon: Icon(Icons.chevron_left, size: 24),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          label: const Text(
+            'Back',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+        ),
+        actions: [
+          FilledButton.icon(
+            onPressed: () {},
+            icon: Icon(Icons.restart_alt_outlined),
+            label: const Text('Restart'),
+            style: ButtonStyle(
+              padding: WidgetStateProperty.all(
+                EdgeInsets.symmetric(horizontal: 12.0),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8.0),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(2.0),
+          child: Divider(
+            color: Theme.of(context).dividerColor,
+            height: 1.0,
+            thickness: 2.0,
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            flex: 2,
+            child: Container(
+              margin: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 12.0,
+              ),
+              padding: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(
+                color: Theme.of(
+                  context,
+                ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(20.0),
+                border: Border.all(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: 0.5),
+                  width: 2.0,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        child: Icon(
+                          Icons.touch_app,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12.0),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Simon says",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16.0,
+                              ),
+                            ),
+                            Text(
+                              'Simon says description',
+                              style: TextStyle(fontSize: 12.0),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16.0),
+                  Container(
+                    padding: const EdgeInsets.all(4.0),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(20.0),
+                      border: Border.all(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.2),
+                        width: 2.0,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.scoreboard_outlined, size: 24),
+                              const SizedBox(width: 8.0),
+                              Text(
+                                'Level: $_level',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16.0,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 1.5,
+                          height: 24,
+                          color: Theme.of(
+                            context,
+                          ).dividerColor.withValues(alpha: 0.3),
+                        ),
+
+                        Expanded(
+                          flex: 2,
+                          child: Center(
+                            child: Text(
+                              _gameStatus,
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 6,
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Align(
+                alignment: Alignment.center,
+                child: GridView.count(
+                  shrinkWrap: true,
+                  crossAxisCount: 3,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    _buildButton(0, Colors.red),
+                    _buildButton(1, Colors.blue),
+                    _buildButton(2, Colors.green),
+                    _buildButton(3, Colors.yellow),
+                    _buildButton(4, Colors.black),
+                    _buildButton(5, Colors.orange),
+                    _buildButton(6, Colors.indigo),
+                    _buildButton(7, Colors.purple),
+                    _buildButton(8, Colors.pink),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: FilledButton.icon(
+                onPressed: _gameStarted ? null : _startGame,
+                label: Text('Start', style: TextStyle(fontSize: 16.0)),
+                icon: Icon(Icons.play_arrow, size: 24.0),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
