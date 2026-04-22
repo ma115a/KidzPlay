@@ -27,6 +27,17 @@ class _SimonSaysState extends State<SimonSays> {
     _nextRound();
   }
 
+  void _restartGame() {
+    _userSequence = [];
+    _sequence = [];
+    _isSequencePlaying = false;
+    setState(() {
+      _gameStatus = "Press Start button...";
+      _gameStarted = false;
+      _level = 1;
+    });
+  }
+
   void _nextRound() {
     _userSequence = [];
     _sequence.add(_random.nextInt(_numberOfBoxes));
@@ -57,11 +68,42 @@ class _SimonSaysState extends State<SimonSays> {
     }
   }
 
+  void _handleUserInnput(int i) async {
+    if (_isSequencePlaying) return;
+
+    _userSequence.add(i);
+    if (_userSequence.last != _sequence[_userSequence.length - 1]) {
+      setState(() {
+        _gameStatus = 'Game Over!';
+        _sequence = [];
+      });
+    } else if (_userSequence.length == _sequence.length) {
+      setState(() {
+        _level++;
+      });
+      await Future.delayed(const Duration(milliseconds: 500));
+      _nextRound();
+    }
+  }
+
   Widget _buildButton(int i, Color color) {
     bool isButtonLit = _highlighted == i;
     return GestureDetector(
-      onTapDown: (_) {},
-      onTapUp: (_) {},
+      onTapDown: _gameStarted
+          ? (_) {
+              setState(() {
+                _highlighted = i;
+              });
+            }
+          : null,
+      onTapUp: _gameStarted
+          ? (_) {
+              setState(() {
+                _highlighted = null;
+                _handleUserInnput(i);
+              });
+            }
+          : null,
       child: AnimatedContainer(
         curve: Curves.linear,
         duration: const Duration(milliseconds: 100),
@@ -101,7 +143,7 @@ class _SimonSaysState extends State<SimonSays> {
         ),
         actions: [
           FilledButton.icon(
-            onPressed: () {},
+            onPressed: _restartGame,
             icon: Icon(Icons.restart_alt_outlined),
             label: const Text('Restart'),
             style: ButtonStyle(
