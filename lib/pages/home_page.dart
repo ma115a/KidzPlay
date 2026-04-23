@@ -1,3 +1,4 @@
+import 'package:brain_bites/pages/dots_and_boxes_page.dart';
 import 'package:brain_bites/pages/simon_says_page.dart';
 import 'package:brain_bites/pages/snake_page.dart';
 import 'package:brain_bites/pages/tic_tac_toe.dart';
@@ -6,7 +7,6 @@ import 'package:brain_bites/models/game_info.dart';
 import 'package:brain_bites/pages/settings_page.dart';
 import 'package:brain_bites/settings_state.dart';
 import 'package:brain_bites/components/pulsing_circle.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'memory_match.dart';
 
 class HomePage extends StatefulWidget {
@@ -23,7 +23,7 @@ class _HomePageState extends State<HomePage> {
       description: 'Aaaaaaaa aaaaaaaaa',
       icon: Icons.grid_4x4,
       color: Colors.orange,
-      page: Scaffold(),
+      page: DotsAndBoxes(),
     ),
     GameInfo(
       title: 'Tic-Tac-Toe',
