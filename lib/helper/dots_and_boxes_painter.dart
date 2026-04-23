@@ -9,8 +9,10 @@ class DotsAndBoxesPainter extends CustomPainter {
   double margin;
 
   List<int> boxOwners;
-  List<bool> verticalLines;
-  List<bool> horizontalLines;
+  List<int> verticalLines;
+  List<int> horizontalLines;
+
+  int currentPlayer;
 
   DotsAndBoxesPainter({
     required this.boxOwners,
@@ -19,6 +21,7 @@ class DotsAndBoxesPainter extends CustomPainter {
     required this.verticalLines,
     required this.horizontalLines,
     required this.margin,
+    required this.currentPlayer,
   });
 
   @override
@@ -34,10 +37,12 @@ class DotsAndBoxesPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     for (int i = 0; i < horizontalLines.length; i++) {
-      if (horizontalLines[i]) {
+      if (horizontalLines[i] != 0) {
         int r = i ~/ cols;
         int c = i % cols;
-        linePaint.color = Colors.blueGrey;
+        linePaint.color = horizontalLines[i] == 1
+            ? Colors.blue.withValues(alpha: 0.8)
+            : Colors.red.withValues(alpha: 0.8);
         canvas.drawLine(
           Offset(c * spacing, r * spacing),
           Offset((c + 1) * spacing, r * spacing),
@@ -47,10 +52,12 @@ class DotsAndBoxesPainter extends CustomPainter {
     }
 
     for (int i = 0; i < verticalLines.length; i++) {
-      if (verticalLines[i]) {
+      if (verticalLines[i] != 0) {
         int r = i ~/ (cols + 1);
         int c = i % (cols + 1);
-        linePaint.color = Colors.lightBlueAccent;
+        linePaint.color = verticalLines[i] == 1
+            ? Colors.blue.withValues(alpha: 0.8)
+            : Colors.red.withValues(alpha: 0.8);
         canvas.drawLine(
           Offset(c * spacing, r * spacing),
           Offset(c * spacing, (r + 1) * spacing),

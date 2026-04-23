@@ -12,8 +12,8 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
   final int _rows = 5;
   final int _cols = 5;
 
-  List<bool> _horizontalLines = List.filled(30, false);
-  List<bool> _verticalLines = List.filled(30, false);
+  List<int> _horizontalLines = List.filled(30, 0);
+  List<int> _verticalLines = List.filled(30, 0);
   List<int> _boxOwners = List.filled(25, 0);
   int _currentPlayer = 1;
 
@@ -26,10 +26,10 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
 
         // We only check boxes that haven't been claimed yet
         if (_boxOwners[boxIdx] == 0) {
-          bool top = _horizontalLines[r * _cols + c];
-          bool bottom = _horizontalLines[(r + 1) * _cols + c];
-          bool left = _verticalLines[r * (_cols + 1) + c];
-          bool right = _verticalLines[r * (_cols + 1) + (c + 1)];
+          bool top = _horizontalLines[r * _cols + c] != 0;
+          bool bottom = _horizontalLines[(r + 1) * _cols + c] != 0;
+          bool left = _verticalLines[r * (_cols + 1) + c] != 0;
+          bool right = _verticalLines[r * (_cols + 1) + (c + 1)] != 0;
 
           if (top && bottom && left && right) {
             setState(() {
@@ -53,31 +53,67 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
     double x = localOffset.dx - margin;
     double y = localOffset.dy - margin;
 
-    int col = (x / spacing).round();
-    int row = (y / spacing).round();
+    int c = (x / spacing).floor();
+    int r = (y / spacing).floor();
 
-    double deltaX = (x - col * spacing).abs();
-    double deltaY = (y - row * spacing).abs();
+    double relX = (x % spacing) / spacing;
+    double relY = (y % spacing) / spacing;
 
     setState(() {
-      if (deltaX < deltaY) {
-        if (row < _rows && col <= _cols) {
-          int index = row * (_cols + 1) + col;
-          if (!_verticalLines[index]) {
-            _verticalLines[index] = true;
-            //todo
-            _checkForBox();
-          }
+      bool lineDrawn = false;
+
+      double distToLeft = relX;
+      double distToRight = 1 - relX;
+      double distToTop = relY;
+      double distToBottom = 1 - relY;
+
+      double minDist = [
+        distToLeft,
+        distToRight,
+        distToTop,
+        distToBottom,
+      ].reduce((a, b) => a < b ? a : b);
+
+      if (minDist == distToTop && r >= 0 && r <= _rows && c >= 0 && c < _cols) {
+        int index = r * _cols + c;
+        if (_horizontalLines[index] == 0) {
+          _horizontalLines[index] = _currentPlayer;
+          lineDrawn = true;
         }
-      } else {
-        if (row <= _rows && col < _cols) {
-          int index = row * _cols + col;
-          if (!_horizontalLines[index]) {
-            _horizontalLines[index] = true;
-            //todo
-            _checkForBox();
-          }
+      } else if (minDist == distToBottom &&
+          r >= -1 &&
+          r < _rows &&
+          c >= 0 &&
+          c < _cols) {
+        int index = (r + 1) * _cols + c;
+        if (_horizontalLines[index] == 0) {
+          _horizontalLines[index] = _currentPlayer;
+          lineDrawn = true;
         }
+      } else if (minDist == distToLeft &&
+          c >= 0 &&
+          c <= _cols &&
+          r >= 0 &&
+          r < _rows) {
+        int index = r * (_cols + 1) + c;
+        if (_verticalLines[index] == 0) {
+          _verticalLines[index] = _currentPlayer;
+          lineDrawn = true;
+        }
+      } else if (minDist == distToRight &&
+          c >= -1 &&
+          c < _cols &&
+          r >= 0 &&
+          r < _rows) {
+        int index = r * (_cols + 1) + (c + 1);
+        if (_verticalLines[index] == 0) {
+          _verticalLines[index] = _currentPlayer;
+          lineDrawn = true;
+        }
+      }
+
+      if (lineDrawn) {
+        _checkForBox();
       }
     });
   }
@@ -227,6 +263,7 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
                         rows: _rows,
                         cols: _cols,
                         margin: margin,
+                        currentPlayer: _currentPlayer,
                       ),
                       size: Size.infinite,
                     ),
