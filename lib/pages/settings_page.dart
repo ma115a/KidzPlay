@@ -35,21 +35,115 @@ class SettingsPage extends StatelessWidget {
       ),
       body: Column(
         children: [
-          ValueListenableBuilder(
-            valueListenable: animationsEnabled,
-            builder: (context, isEnabled, child) {
-              return SwitchListTile(
-                title: const Text('Enable animations'),
-                subtitle: const Text('Turn of for less stress on the eyes'),
-                secondary: Icon(
-                  isEnabled ? Icons.animation : Icons.play_disabled,
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Appearance',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
-                value: isEnabled,
-                onChanged: (bool newValue) {
-                  animationsEnabled.value = newValue;
+                const SizedBox(height: 12),
+                ValueListenableBuilder(
+                  valueListenable: themeModeNotifier,
+                  builder: (context, currentMode, child) {
+                    return SegmentedButton(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto),
+                          label: Text('System'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode),
+                          label: Text('Light'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode),
+                          label: Text('Dark'),
+                        ),
+                      ],
+                      selected: {currentMode},
+                      onSelectionChanged: (Set<ThemeMode> selection) {
+                        AppSettings.setThemeMode(selection.first);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          const Divider(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                child: const Text(
+                  'Animations',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ),
+              ValueListenableBuilder(
+                valueListenable: animationsEnabled,
+                builder: (context, isEnabled, child) {
+                  return SwitchListTile(
+                    title: const Text('Enable animations'),
+                    subtitle: const Text('Turn of for less stress on the eyes'),
+                    secondary: Icon(
+                      isEnabled ? Icons.animation : Icons.play_disabled,
+                    ),
+                    value: isEnabled,
+                    onChanged: (bool newValue) {
+                      animationsEnabled.value = newValue;
+                      AppSettings.setAnimationsEnabled(newValue);
+                    },
+                  );
                 },
-              );
-            },
+              ),
+            ],
+          ),
+          const Divider(),
+
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Tic Tac Toe Symbol',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.0),
+                ),
+                const SizedBox(height: 12),
+                ValueListenableBuilder(
+                  valueListenable: ticTacToeSymbolNotifier,
+                  builder: (context, currentSymbol, child) {
+                    return SegmentedButton(
+                      segments: [
+                        ButtonSegment(
+                          value: 'X',
+                          icon: Icon(Icons.close, size: 24),
+                        ),
+                        ButtonSegment(
+                          value: 'O',
+                          icon: Icon(Icons.circle_outlined, size: 24),
+                        ),
+                      ],
+                      selected: {currentSymbol},
+                      onSelectionChanged: (Set<String> selection) {
+                        AppSettings.setTicTacToeSymbol(selection.first);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),

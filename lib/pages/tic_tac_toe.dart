@@ -137,6 +137,7 @@ class _TicTacToeState extends State<TicTacToe> {
   void _reset() {
     setState(() {
       _isResetting = true;
+      _confettiController.stop();
     });
 
     Future.delayed(const Duration(milliseconds: 600), () {
@@ -150,7 +151,6 @@ class _TicTacToeState extends State<TicTacToe> {
     });
   }
 
-  //TODO stop confetti animation when play again button click
   void _showWinDialog() {
     _confettiController.play();
     showGeneralDialog(

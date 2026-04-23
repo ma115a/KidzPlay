@@ -1,4 +1,5 @@
 import 'package:brain_bites/helper/dots_and_boxes_painter.dart';
+import 'package:brain_bites/settings_state.dart';
 import 'package:flutter/material.dart';
 
 class DotsAndBoxes extends StatefulWidget {
@@ -8,23 +9,137 @@ class DotsAndBoxes extends StatefulWidget {
   State<DotsAndBoxes> createState() => _DotsAndBoxesState();
 }
 
-class _DotsAndBoxesState extends State<DotsAndBoxes> {
+class _DotsAndBoxesState extends State<DotsAndBoxes>
+    with SingleTickerProviderStateMixin {
   final int _rows = 5;
   final int _cols = 5;
 
   List<int> _horizontalLines = List.filled(30, 0);
   List<int> _verticalLines = List.filled(30, 0);
   List<int> _boxOwners = List.filled(25, 0);
+
   int _currentPlayer = 1;
 
+  int? _lastMoveIndex;
+  bool? _lastMoveIsVertical;
+
+  bool _isResetting = false;
+
+  late AnimationController _lineController;
+
+  int get player1Score => _boxOwners.where((owner) => owner == 1).length;
+  int get player2Score => _boxOwners.where((owner) => owner == 2).length;
+
+  @override
+  void initState() {
+    super.initState();
+    _lineController = AnimationController(
+      vsync: this,
+      duration: animationsEnabled.value
+          ? const Duration(milliseconds: 300)
+          : Duration.zero,
+    );
+  }
+
+  void _resetGame() {
+    if (_lineController.isAnimating) return;
+
+    setState(() {
+      _isResetting = true;
+    });
+
+    _lineController.reverse(from: 1.0).then((_) {
+      setState(() {
+        _horizontalLines = List.filled(30, 0);
+        _verticalLines = List.filled(30, 0);
+        _boxOwners = List.filled(25, 0);
+        _currentPlayer = 1;
+        _lastMoveIndex = null;
+        _isResetting = false;
+      });
+    });
+  }
+
+  void _showWinDialog() {
+    String title;
+    IconData icon;
+
+    if (player1Score > player2Score) {
+      title = 'Player 1 Wins!';
+      icon = Icons.emoji_events;
+    } else if (player2Score > player1Score) {
+      title = 'Player 2 Wins!';
+      icon = Icons.emoji_events;
+    } else {
+      title = "It's a Tie!";
+      icon = Icons.handshake;
+    }
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierLabel: '',
+      transitionDuration: animationsEnabled.value
+          ? const Duration(milliseconds: 400)
+          : Duration.zero,
+      transitionBuilder: (context, anim1, anim2, child) {
+        if (!animationsEnabled.value) {
+          return child;
+        }
+        final curvedValue = Curves.easeInOutBack.transform(anim1.value) - 1.0;
+
+        return Transform(
+          transform: Matrix4.translationValues(0.0, curvedValue * 100, 0.0),
+          child: Opacity(opacity: anim1.value, child: child),
+        );
+      },
+      pageBuilder: (context, anim1, anim2) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+          title: Column(
+            children: [
+              Icon(icon, size: 64),
+              SizedBox(height: 16),
+              Text(title, textAlign: TextAlign.center),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "Final Score",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text("Player 1: $player1Score"),
+              Text("Player 2: $player2Score"),
+            ],
+          ),
+          actions: [
+            Center(
+              child: FilledButton.icon(
+                icon: const Icon(Icons.replay),
+                onPressed: () {
+                  Navigator.pop(context);
+                  _resetGame();
+                },
+                label: const Text('Play Again'),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _checkForBox() {
-    bool madeBoxThisTurn = false; // Reset for every single line drawn
+    bool madeBoxThisTurn = false;
 
     for (int r = 0; r < _rows; r++) {
       for (int c = 0; c < _cols; c++) {
         int boxIdx = r * _cols + c;
 
-        // We only check boxes that haven't been claimed yet
         if (_boxOwners[boxIdx] == 0) {
           bool top = _horizontalLines[r * _cols + c] != 0;
           bool bottom = _horizontalLines[(r + 1) * _cols + c] != 0;
@@ -40,8 +155,11 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
         }
       }
     }
+    if (player1Score + player2Score == _rows * _cols) {
+      _showWinDialog();
+      return; // Stop execution here
+    }
 
-    // ONLY switch players if the current player failed to close a box
     if (!madeBoxThisTurn) {
       setState(() {
         _currentPlayer = _currentPlayer == 1 ? 2 : 1;
@@ -61,6 +179,8 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
 
     setState(() {
       bool lineDrawn = false;
+      int? tappedIndex;
+      bool isVertical = false;
 
       double distToLeft = relX;
       double distToRight = 1 - relX;
@@ -76,9 +196,11 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
 
       if (minDist == distToTop && r >= 0 && r <= _rows && c >= 0 && c < _cols) {
         int index = r * _cols + c;
+        tappedIndex = r * _cols + c;
         if (_horizontalLines[index] == 0) {
           _horizontalLines[index] = _currentPlayer;
           lineDrawn = true;
+          isVertical = false;
         }
       } else if (minDist == distToBottom &&
           r >= -1 &&
@@ -86,9 +208,11 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
           c >= 0 &&
           c < _cols) {
         int index = (r + 1) * _cols + c;
+        tappedIndex = (r + 1) * _cols + c;
         if (_horizontalLines[index] == 0) {
           _horizontalLines[index] = _currentPlayer;
           lineDrawn = true;
+          isVertical = false;
         }
       } else if (minDist == distToLeft &&
           c >= 0 &&
@@ -96,9 +220,11 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
           r >= 0 &&
           r < _rows) {
         int index = r * (_cols + 1) + c;
+        tappedIndex = r * (_cols + 1) + c;
         if (_verticalLines[index] == 0) {
           _verticalLines[index] = _currentPlayer;
           lineDrawn = true;
+          isVertical = true;
         }
       } else if (minDist == distToRight &&
           c >= -1 &&
@@ -106,13 +232,18 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
           r >= 0 &&
           r < _rows) {
         int index = r * (_cols + 1) + (c + 1);
+        tappedIndex = r * (_cols + 1) + (c + 1);
         if (_verticalLines[index] == 0) {
           _verticalLines[index] = _currentPlayer;
           lineDrawn = true;
+          isVertical = true;
         }
       }
 
       if (lineDrawn) {
+        _lastMoveIndex = tappedIndex;
+        _lastMoveIsVertical = isVertical;
+        _lineController.forward(from: 0.0);
         _checkForBox();
       }
     });
@@ -140,7 +271,7 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
         ),
         actions: [
           FilledButton.icon(
-            onPressed: () {},
+            onPressed: _resetGame,
             icon: Icon(Icons.restart_alt_outlined),
             label: const Text('Restart'),
             style: ButtonStyle(
@@ -212,7 +343,7 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
                                 ),
                               ),
                               Text(
-                                'Dots & Boxes desription',
+                                'Connect the dots to claim your territory!',
                                 style: TextStyle(fontSize: 12.0),
                               ),
                             ],
@@ -222,12 +353,15 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
                     ),
                     const SizedBox(height: 16.0),
                     Container(
-                      padding: const EdgeInsets.all(4.0),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 8.0,
+                        horizontal: 12.0,
+                      ),
                       decoration: BoxDecoration(
                         color: Theme.of(
                           context,
                         ).colorScheme.surface.withValues(alpha: 0.6),
-                        borderRadius: BorderRadiusGeometry.circular(20.0),
+                        borderRadius: BorderRadius.circular(20.0),
                         border: Border.all(
                           color: Theme.of(
                             context,
@@ -235,7 +369,69 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
                           width: 2.0,
                         ),
                       ),
-                      child: const Text('placeholder for somethingg'),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // Player 1 Score
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.person,
+                                color: Colors.blue,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'P1: $player1Score',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _currentPlayer == 1
+                                  ? Colors.blue.withValues(alpha: 0.2)
+                                  : Colors.red.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              _currentPlayer == 1 ? "P1 Turn" : "P2 Turn",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: _currentPlayer == 1
+                                    ? Colors.blue
+                                    : Colors.red,
+                              ),
+                            ),
+                          ),
+
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.person,
+                                color: Colors.red,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'P2: $player2Score',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -247,25 +443,32 @@ class _DotsAndBoxesState extends State<DotsAndBoxes> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 double width = constraints.maxWidth;
-                double margin = 20.0;
+                double margin = 30.0;
                 double spacing = (width - (margin * 2)) / _cols;
 
                 return GestureDetector(
                   onTapUp: (details) =>
                       _handleTap(details.localPosition, spacing, margin),
-                  child: AspectRatio(
-                    aspectRatio: 1.0,
-                    child: CustomPaint(
-                      painter: DotsAndBoxesPainter(
-                        boxOwners: _boxOwners,
-                        horizontalLines: _horizontalLines,
-                        verticalLines: _verticalLines,
-                        rows: _rows,
-                        cols: _cols,
-                        margin: margin,
-                        currentPlayer: _currentPlayer,
+                  child: AnimatedBuilder(
+                    animation: _lineController,
+                    builder: (context, child) => AspectRatio(
+                      aspectRatio: 1.0,
+                      child: CustomPaint(
+                        painter: DotsAndBoxesPainter(
+                          boxOwners: _boxOwners,
+                          horizontalLines: _horizontalLines,
+                          verticalLines: _verticalLines,
+                          rows: _rows,
+                          cols: _cols,
+                          margin: margin,
+                          currentPlayer: _currentPlayer,
+                          lastMoveIndex: _lastMoveIndex,
+                          isVertical: _lastMoveIsVertical,
+                          animationValue: _lineController.value,
+                          isResetting: _isResetting,
+                        ),
+                        size: Size.infinite,
                       ),
-                      size: Size.infinite,
                     ),
                   ),
                 );

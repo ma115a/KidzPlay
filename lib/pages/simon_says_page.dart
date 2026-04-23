@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:brain_bites/settings_state.dart';
 import 'package:flutter/material.dart';
 
 class SimonSays extends StatefulWidget {
@@ -16,26 +17,83 @@ class _SimonSaysState extends State<SimonSays> {
   bool _isSequencePlaying = false;
   int? _highlighted;
   final Random _random = Random();
+  int _gameSessionId = 0;
 
   String _gameStatus = "Press Start button...";
   int _level = 1;
   bool _gameStarted = false;
 
   void _startGame() {
+    _gameSessionId++;
     _gameStarted = true;
     _sequence = [];
     _nextRound();
   }
 
   void _restartGame() {
+    _gameSessionId++;
     _userSequence = [];
     _sequence = [];
     _isSequencePlaying = false;
+    _highlighted = null;
     setState(() {
       _gameStatus = "Press Start button...";
       _gameStarted = false;
       _level = 1;
     });
+  }
+
+  void _showWinDialog() {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierLabel: '',
+      transitionDuration: animationsEnabled.value
+          ? const Duration(milliseconds: 400)
+          : Duration.zero,
+      transitionBuilder: (context, anim1, anim2, child) {
+        if (!animationsEnabled.value) {
+          return child;
+        }
+        final curvedValue = Curves.easeInOutBack.transform(anim1.value) - 1.0;
+
+        return Transform(
+          transform: Matrix4.translationValues(0.0, curvedValue * 100, 0.0),
+          child: Opacity(opacity: anim1.value, child: child),
+        );
+      },
+      pageBuilder: (context, anim1, anim2) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+          title: const Column(
+            children: [
+              Icon(Icons.emoji_events_outlined, size: 64),
+              SizedBox(height: 16),
+              Text('Amazing Job', textAlign: TextAlign.center),
+            ],
+          ),
+          content: Text(
+            "You managed to get to Level: $_level",
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18.0),
+          ),
+          actions: [
+            Center(
+              child: FilledButton.icon(
+                icon: const Icon(Icons.replay),
+                onPressed: () {
+                  Navigator.pop(context);
+                  _restartGame();
+                },
+                label: const Text('Play Again'),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _nextRound() {
@@ -48,11 +106,13 @@ class _SimonSaysState extends State<SimonSays> {
   }
 
   void _playSequence() async {
+    final int currentSession = _gameSessionId;
     setState(() {
       _isSequencePlaying = true;
     });
 
     for (int step in _sequence) {
+      if (currentSession != _gameSessionId) return;
       await Future.delayed(const Duration(milliseconds: 500));
       setState(() {
         _highlighted = step;
@@ -61,11 +121,11 @@ class _SimonSaysState extends State<SimonSays> {
       setState(() {
         _highlighted = null;
       });
-      setState(() {
-        _isSequencePlaying = false;
-        _gameStatus = 'Your Turn!';
-      });
     }
+    setState(() {
+      _isSequencePlaying = false;
+      _gameStatus = 'Your Turn!';
+    });
   }
 
   void _handleUserInnput(int i) async {
@@ -76,6 +136,7 @@ class _SimonSaysState extends State<SimonSays> {
       setState(() {
         _gameStatus = 'Game Over!';
         _sequence = [];
+        _showWinDialog();
       });
     } else if (_userSequence.length == _sequence.length) {
       setState(() {
@@ -167,114 +228,119 @@ class _SimonSaysState extends State<SimonSays> {
         children: [
           Expanded(
             flex: 2,
-            child: Container(
-              margin: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 12.0,
-              ),
-              padding: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.primaryContainer.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(20.0),
-                border: Border.all(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Container(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 12.0,
+                ),
+                padding: const EdgeInsets.all(16.0),
+                decoration: BoxDecoration(
                   color: Theme.of(
                     context,
-                  ).colorScheme.primary.withValues(alpha: 0.5),
-                  width: 2.0,
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        child: Icon(
-                          Icons.touch_app,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12.0),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Simon says",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16.0,
-                              ),
-                            ),
-                            Text(
-                              'Simon says description',
-                              style: TextStyle(fontSize: 12.0),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(20.0),
+                  border: Border.all(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.5),
+                    width: 2.0,
                   ),
-                  const SizedBox(height: 16.0),
-                  Container(
-                    padding: const EdgeInsets.all(4.0),
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.surface.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(20.0),
-                      border: Border.all(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withValues(alpha: 0.2),
-                        width: 2.0,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
                       children: [
-                        Expanded(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                        CircleAvatar(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          child: Icon(
+                            Icons.touch_app,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12.0),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.scoreboard_outlined, size: 24),
-                              const SizedBox(width: 8.0),
                               Text(
-                                'Level: $_level',
+                                "Simon says",
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16.0,
                                 ),
                               ),
+                              Text(
+                                'Crack the secret code! Watch the pattern and repeat it back.',
+                                style: TextStyle(fontSize: 12.0),
+                              ),
                             ],
-                          ),
-                        ),
-                        Container(
-                          width: 1.5,
-                          height: 24,
-                          color: Theme.of(
-                            context,
-                          ).dividerColor.withValues(alpha: 0.3),
-                        ),
-
-                        Expanded(
-                          flex: 2,
-                          child: Center(
-                            child: Text(
-                              _gameStatus,
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 16.0),
+                    Container(
+                      padding: const EdgeInsets.all(4.0),
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surface.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(20.0),
+                        border: Border.all(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.2),
+                          width: 2.0,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.scoreboard_outlined, size: 24),
+                                const SizedBox(width: 8.0),
+                                Text(
+                                  'Level: $_level',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            width: 1.5,
+                            height: 24,
+                            color: Theme.of(
+                              context,
+                            ).dividerColor.withValues(alpha: 0.3),
+                          ),
+
+                          Expanded(
+                            flex: 2,
+                            child: Center(
+                              child: Text(
+                                _gameStatus,
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

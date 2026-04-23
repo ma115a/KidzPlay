@@ -250,14 +250,20 @@ class _MemoryMatchState extends State<MemoryMatch> {
                     // Stats Section
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 16,
+                        vertical: 8,
+                        horizontal: 12,
                       ),
                       decoration: BoxDecoration(
                         color: Theme.of(
                           context,
                         ).colorScheme.surface.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(12.0),
+                        borderRadius: BorderRadius.circular(20.0),
+                        border: Border.all(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.2),
+                          width: 2.0,
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,

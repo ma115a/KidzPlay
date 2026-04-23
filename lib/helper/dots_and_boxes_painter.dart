@@ -11,6 +11,11 @@ class DotsAndBoxesPainter extends CustomPainter {
   List<int> boxOwners;
   List<int> verticalLines;
   List<int> horizontalLines;
+  final double animationValue;
+  final int? lastMoveIndex;
+  final bool? isVertical;
+
+  final bool isResetting;
 
   int currentPlayer;
 
@@ -22,6 +27,10 @@ class DotsAndBoxesPainter extends CustomPainter {
     required this.horizontalLines,
     required this.margin,
     required this.currentPlayer,
+    required this.animationValue,
+    this.lastMoveIndex,
+    this.isVertical = false,
+    required this.isResetting,
   });
 
   @override
@@ -40,14 +49,17 @@ class DotsAndBoxesPainter extends CustomPainter {
       if (horizontalLines[i] != 0) {
         int r = i ~/ cols;
         int c = i % cols;
+
+        Offset start = Offset(c * spacing, r * spacing);
+        Offset end = Offset((c + 1) * spacing, r * spacing);
         linePaint.color = horizontalLines[i] == 1
             ? Colors.blue.withValues(alpha: 0.8)
             : Colors.red.withValues(alpha: 0.8);
-        canvas.drawLine(
-          Offset(c * spacing, r * spacing),
-          Offset((c + 1) * spacing, r * spacing),
-          linePaint,
-        );
+
+        if (isResetting || (!isVertical! && i == lastMoveIndex)) {
+          end = Offset.lerp(start, end, animationValue)!;
+        }
+        canvas.drawLine(start, end, linePaint);
       }
     }
 
@@ -55,14 +67,16 @@ class DotsAndBoxesPainter extends CustomPainter {
       if (verticalLines[i] != 0) {
         int r = i ~/ (cols + 1);
         int c = i % (cols + 1);
+
+        Offset start = Offset(c * spacing, r * spacing);
+        Offset end = Offset(c * spacing, (r + 1) * spacing);
         linePaint.color = verticalLines[i] == 1
             ? Colors.blue.withValues(alpha: 0.8)
             : Colors.red.withValues(alpha: 0.8);
-        canvas.drawLine(
-          Offset(c * spacing, r * spacing),
-          Offset(c * spacing, (r + 1) * spacing),
-          linePaint,
-        );
+        if (isResetting || (isVertical! && i == lastMoveIndex)) {
+          end = Offset.lerp(start, end, animationValue)!;
+        }
+        canvas.drawLine(start, end, linePaint);
       }
     }
 

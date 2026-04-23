@@ -20,35 +20,40 @@ class _HomePageState extends State<HomePage> {
   final List<GameInfo> games = [
     GameInfo(
       title: 'Dots & Boxes',
-      description: 'Aaaaaaaa aaaaaaaaa',
+      description:
+          'Connect the dots to build your own colorful neighborhood! Close the most boxes to win the teritory battle.',
       icon: Icons.grid_4x4,
       color: Colors.orange,
       page: DotsAndBoxes(),
     ),
     GameInfo(
       title: 'Tic-Tac-Toe',
-      description: 'Quick Logic Game',
+      description:
+          'The ultimate classic! Outsmart your opponent by getting three in a row before they do.',
       icon: Icons.close,
       color: Colors.blue,
       page: TicTacToe(),
     ),
     GameInfo(
       title: 'Memory Match',
-      description: 'Visual Memory Game',
+      description:
+          'Hunt for hidden pairs! Flip the cards, remember where they are, and clear the board to become a Memory Master.',
       icon: Icons.psychology,
       color: Colors.purple,
       page: MemoryMatch(),
     ),
     GameInfo(
       title: 'Retro Snake',
-      description: 'Reflexes & Skill Game',
+      description:
+          'Eat the snacks to grow your snake longer and longer! But be careful - don\'t bump into the walls or your own tail! ',
       icon: Icons.gesture,
       color: Colors.green,
       page: RetroSnake(),
     ),
     GameInfo(
       title: 'Simon Says',
-      description: 'Rythmic Memory Game',
+      description:
+          'A classic game of memory. Watch the sequence, remember the colors, and repeat the pattern to win!',
       icon: Icons.touch_app,
       color: Colors.red,
       page: SimonSays(),
