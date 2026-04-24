@@ -15,6 +15,8 @@ final ValueNotifier<int> dotsAndBoxesSizeNotifier = ValueNotifier<int>(5);
 
 final ValueNotifier<int> memoryMatchGridSizeNotifier = ValueNotifier<int>(4);
 
+final ValueNotifier<int> simonSaysGridSizeNotifier = ValueNotifier<int>(3);
+
 class AppSettings {
   static late SharedPreferences _prefs;
 
@@ -34,6 +36,8 @@ class AppSettings {
     dotsAndBoxesSizeNotifier.value = _prefs.getInt('dots_and_boxes_size') ?? 5;
 
     memoryMatchGridSizeNotifier.value = _prefs.getInt('memory_match_size') ?? 4;
+
+    simonSaysGridSizeNotifier.value = _prefs.getInt('simon_says_size') ?? 3;
   }
 
   static void setAnimationsEnabled(bool value) {
@@ -59,5 +63,10 @@ class AppSettings {
   static void setMemoryMatchGridSize(int value) {
     _prefs.setInt('memory_match_size', value);
     memoryMatchGridSizeNotifier.value = value;
+  }
+
+  static void setSimonSaysGridSize(int value) {
+    _prefs.setInt('simon_says_size', value);
+    simonSaysGridSizeNotifier.value = value;
   }
 }

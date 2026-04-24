@@ -19,6 +19,31 @@ class _SimonSaysState extends State<SimonSays> {
   final Random _random = Random();
   int _gameSessionId = 0;
 
+  List<Color> get _colors {
+    return [
+      Colors.red,
+      Colors.blue,
+      Colors.green,
+      Colors.yellow,
+      Colors.orange,
+      Colors.purple,
+      Colors.pink,
+      Colors.cyan,
+      Colors.lime,
+      Colors.brown,
+      Colors.teal,
+      Colors.indigo,
+      Colors.amber,
+      Colors.deepOrange,
+      Theme.of(context).brightness == Brightness.dark
+          ? Colors.white
+          : Colors.black,
+      Colors.grey,
+    ];
+  }
+
+  final int _gridSize = simonSaysGridSizeNotifier.value;
+
   String _gameStatus = "Press Start button...";
   int _level = 1;
   bool _gameStarted = false;
@@ -113,7 +138,7 @@ class _SimonSaysState extends State<SimonSays> {
 
     for (int step in _sequence) {
       if (currentSession != _gameSessionId) return;
-      await Future.delayed(const Duration(milliseconds: 500));
+      await Future.delayed(const Duration(milliseconds: 250));
       setState(() {
         _highlighted = step;
       });
@@ -166,17 +191,26 @@ class _SimonSaysState extends State<SimonSays> {
             }
           : null,
       child: AnimatedContainer(
-        curve: Curves.linear,
-        duration: const Duration(milliseconds: 100),
+        curve: Curves.easeOutCubic,
+        duration: animationsEnabled.value
+            ? const Duration(milliseconds: 150)
+            : Duration.zero,
         margin: const EdgeInsets.all(8.0),
         decoration: BoxDecoration(
           color: isButtonLit
               ? color.withValues(alpha: 1.0)
+              //   : Color.lerp(color, Colors.black, 0.5)!.withValues(alpha: 0.3),
               : color.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(20),
-          boxShadow: isButtonLit
-              ? [BoxShadow(color: color, blurRadius: 20)]
-              : [],
+          boxShadow: [
+            BoxShadow(
+              color: isButtonLit
+                  ? color.withValues(alpha: 0.6)
+                  : Colors.transparent,
+              blurRadius: isButtonLit ? 10 : 0,
+              spreadRadius: isButtonLit ? 5 : 0,
+            ),
+          ],
         ),
       ),
     );
@@ -287,7 +321,6 @@ class _SimonSaysState extends State<SimonSays> {
                     ),
                     const SizedBox(height: 16.0),
                     Container(
-                      padding: const EdgeInsets.all(4.0),
                       decoration: BoxDecoration(
                         color: Theme.of(
                           context,
@@ -352,19 +385,11 @@ class _SimonSaysState extends State<SimonSays> {
                 alignment: Alignment.center,
                 child: GridView.count(
                   shrinkWrap: true,
-                  crossAxisCount: 3,
+                  crossAxisCount: _gridSize,
                   physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    _buildButton(0, Colors.red),
-                    _buildButton(1, Colors.blue),
-                    _buildButton(2, Colors.green),
-                    _buildButton(3, Colors.yellow),
-                    _buildButton(4, Colors.black),
-                    _buildButton(5, Colors.orange),
-                    _buildButton(6, Colors.indigo),
-                    _buildButton(7, Colors.purple),
-                    _buildButton(8, Colors.pink),
-                  ],
+                  children: List.generate(_gridSize * _gridSize, (index) {
+                    return _buildButton(index, _colors[index]);
+                  }),
                 ),
               ),
             ),

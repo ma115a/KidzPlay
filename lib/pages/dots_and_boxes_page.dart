@@ -443,39 +443,41 @@ class _DotsAndBoxesState extends State<DotsAndBoxes>
           ),
           Expanded(
             flex: 3,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                double width = constraints.maxWidth;
-                double margin = 30.0;
-                double spacing = (width - (margin * 2)) / _cols;
+            child: Center(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  double width = constraints.maxWidth;
+                  double margin = 30.0;
+                  double spacing = (width - (margin * 2)) / _cols;
 
-                return GestureDetector(
-                  onTapUp: (details) =>
-                      _handleTap(details.localPosition, spacing, margin),
-                  child: AnimatedBuilder(
-                    animation: _lineController,
-                    builder: (context, child) => AspectRatio(
-                      aspectRatio: 1.0,
-                      child: CustomPaint(
-                        painter: DotsAndBoxesPainter(
-                          boxOwners: _boxOwners,
-                          horizontalLines: _horizontalLines,
-                          verticalLines: _verticalLines,
-                          rows: _rows,
-                          cols: _cols,
-                          margin: margin,
-                          currentPlayer: _currentPlayer,
-                          lastMoveIndex: _lastMoveIndex,
-                          isVertical: _lastMoveIsVertical,
-                          animationValue: _lineController.value,
-                          isResetting: _isResetting,
+                  return GestureDetector(
+                    onTapUp: (details) =>
+                        _handleTap(details.localPosition, spacing, margin),
+                    child: AnimatedBuilder(
+                      animation: _lineController,
+                      builder: (context, child) => AspectRatio(
+                        aspectRatio: 1.0,
+                        child: CustomPaint(
+                          painter: DotsAndBoxesPainter(
+                            boxOwners: _boxOwners,
+                            horizontalLines: _horizontalLines,
+                            verticalLines: _verticalLines,
+                            rows: _rows,
+                            cols: _cols,
+                            margin: margin,
+                            currentPlayer: _currentPlayer,
+                            lastMoveIndex: _lastMoveIndex,
+                            isVertical: _lastMoveIsVertical,
+                            animationValue: _lineController.value,
+                            isResetting: _isResetting,
+                          ),
+                          size: Size.infinite,
                         ),
-                        size: Size.infinite,
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],
