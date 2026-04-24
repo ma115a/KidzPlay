@@ -26,6 +26,8 @@ class _TicTacToeState extends State<TicTacToe> {
     [2, 4, 6],
   ];
   final Random _random = Random();
+  final String player1Symbol = ticTacToeSymbolNotifier.value;
+  late final String player2Symbol;
 
   List<int> winLine = [];
 
@@ -36,6 +38,11 @@ class _TicTacToeState extends State<TicTacToe> {
 
   @override
   void initState() {
+    if (player1Symbol == 'X') {
+      player2Symbol = 'O';
+    } else {
+      player2Symbol = 'X';
+    }
     super.initState();
     _confettiController = ConfettiController(
       duration: const Duration(seconds: 3),
@@ -73,8 +80,8 @@ class _TicTacToeState extends State<TicTacToe> {
     double difficulty = 0.8;
 
     if (_random.nextDouble() < difficulty) {
-      move = _findWinningOrBlockingMove('O');
-      move ??= _findWinningOrBlockingMove('X');
+      move = _findWinningOrBlockingMove(player2Symbol);
+      move ??= _findWinningOrBlockingMove(player1Symbol);
 
       if (move == null && _board[4] == '') {
         move = 4;
@@ -84,7 +91,7 @@ class _TicTacToeState extends State<TicTacToe> {
     move ??= (availableSpots..shuffle()).first;
 
     setState(() {
-      _board[move!] = 'O';
+      _board[move!] = player2Symbol;
       xTurn = true;
       _checkWinner();
     });
@@ -118,10 +125,10 @@ class _TicTacToeState extends State<TicTacToe> {
 
     setState(() {
       if (_vsComputer) {
-        _board[i] = 'X';
+        _board[i] = player1Symbol;
         xTurn = false;
       } else {
-        _board[i] = xTurn ? 'X' : 'O';
+        _board[i] = xTurn ? player1Symbol : player2Symbol;
         xTurn = !xTurn;
       }
       _checkWinner();

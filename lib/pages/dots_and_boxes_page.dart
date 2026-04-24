@@ -11,12 +11,12 @@ class DotsAndBoxes extends StatefulWidget {
 
 class _DotsAndBoxesState extends State<DotsAndBoxes>
     with SingleTickerProviderStateMixin {
-  final int _rows = 5;
-  final int _cols = 5;
+  final int _rows = dotsAndBoxesSizeNotifier.value;
+  final int _cols = dotsAndBoxesSizeNotifier.value;
 
-  List<int> _horizontalLines = List.filled(30, 0);
-  List<int> _verticalLines = List.filled(30, 0);
-  List<int> _boxOwners = List.filled(25, 0);
+  List<int> _horizontalLines = [];
+  List<int> _verticalLines = [];
+  List<int> _boxOwners = [];
 
   int _currentPlayer = 1;
 
@@ -33,6 +33,9 @@ class _DotsAndBoxesState extends State<DotsAndBoxes>
   @override
   void initState() {
     super.initState();
+    _horizontalLines = List.filled(_cols * (_cols + 1), 0);
+    _verticalLines = List.filled(_rows * (_rows + 1), 0);
+    _boxOwners = List.filled(_rows * _cols, 0);
     _lineController = AnimationController(
       vsync: this,
       duration: animationsEnabled.value
@@ -50,9 +53,9 @@ class _DotsAndBoxesState extends State<DotsAndBoxes>
 
     _lineController.reverse(from: 1.0).then((_) {
       setState(() {
-        _horizontalLines = List.filled(30, 0);
-        _verticalLines = List.filled(30, 0);
-        _boxOwners = List.filled(25, 0);
+        _horizontalLines = List.filled(_cols * (_cols + 1), 0);
+        _verticalLines = List.filled(_rows * (_rows + 1), 0);
+        _boxOwners = List.filled(_rows * _cols, 0);
         _currentPlayer = 1;
         _lastMoveIndex = null;
         _isResetting = false;

@@ -11,6 +11,10 @@ final ValueNotifier<String> ticTacToeSymbolNotifier = ValueNotifier<String>(
   'X',
 );
 
+final ValueNotifier<int> dotsAndBoxesSizeNotifier = ValueNotifier<int>(5);
+
+final ValueNotifier<int> memoryMatchGridSizeNotifier = ValueNotifier<int>(4);
+
 class AppSettings {
   static late SharedPreferences _prefs;
 
@@ -26,6 +30,10 @@ class AppSettings {
 
     ticTacToeSymbolNotifier.value =
         _prefs.getString('tic_tac_toe_symbol') ?? 'X';
+
+    dotsAndBoxesSizeNotifier.value = _prefs.getInt('dots_and_boxes_size') ?? 5;
+
+    memoryMatchGridSizeNotifier.value = _prefs.getInt('memory_match_size') ?? 4;
   }
 
   static void setAnimationsEnabled(bool value) {
@@ -41,5 +49,15 @@ class AppSettings {
   static void setTicTacToeSymbol(String value) {
     _prefs.setString('tic_tac_toe_symbol', value);
     ticTacToeSymbolNotifier.value = value;
+  }
+
+  static void setDotsAndBoxesSize(int value) {
+    _prefs.setInt('dots_and_boxes_size', value);
+    dotsAndBoxesSizeNotifier.value = value;
+  }
+
+  static void setMemoryMatchGridSize(int value) {
+    _prefs.setInt('memory_match_size', value);
+    memoryMatchGridSizeNotifier.value = value;
   }
 }

@@ -145,6 +145,64 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Darts & Boxes Grid Size',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.0),
+                ),
+                const SizedBox(height: 12),
+                ValueListenableBuilder(
+                  valueListenable: dotsAndBoxesSizeNotifier,
+                  builder: (context, currentSize, child) {
+                    return SegmentedButton(
+                      segments: [
+                        ButtonSegment(value: 4, label: const Text('4x4')),
+                        ButtonSegment(value: 6, label: const Text('6x6')),
+                      ],
+                      selected: {currentSize},
+                      onSelectionChanged: (Set<int> selection) {
+                        AppSettings.setDotsAndBoxesSize(selection.first);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Memory Match Grid Size',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.0),
+                ),
+                const SizedBox(height: 12.0),
+                ValueListenableBuilder(
+                  valueListenable: memoryMatchGridSizeNotifier,
+                  builder: (context, currentValue, child) {
+                    return SegmentedButton(
+                      segments: [
+                        ButtonSegment(value: 4, label: const Text('4x4')),
+                        ButtonSegment(value: 6, label: const Text('6x6')),
+                      ],
+                      selected: {currentValue},
+                      onSelectionChanged: (Set<int> selection) {
+                        AppSettings.setMemoryMatchGridSize(selection.first);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

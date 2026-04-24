@@ -11,7 +11,28 @@ class MemoryMatch extends StatefulWidget {
 }
 
 class _MemoryMatchState extends State<MemoryMatch> {
-  final List<String> emojis = ["🍎", "🐶", "🚀", "🎸", "🍕", "🍦", "🦁", "🏎️"];
+  final List<String> emojis = [
+    "🐨",
+    "🐢",
+    "🥑",
+    "🍒",
+    "🎲",
+    "🚕",
+    "🍓",
+    "👀",
+    "🐜",
+    "🌽",
+    "🍀",
+    "⛲",
+    "🐴",
+    "🚴",
+    "🏡",
+    "🥗",
+    "🥁",
+    "🎬",
+  ];
+
+  final int gridSize = memoryMatchGridSizeNotifier.value;
   late List<String> items = [];
   int? firstIndex;
   late List<bool> matched;
@@ -38,9 +59,12 @@ class _MemoryMatchState extends State<MemoryMatch> {
   }
 
   void _resetGame() {
-    items = [...emojis, ...emojis]..shuffle();
-    cardFlipped = List.generate(16, (index) => false);
-    matched = List.generate(16, (index) => false);
+    items = [
+      ...emojis.sublist(0, ((gridSize * gridSize) / 2).toInt()),
+      ...emojis.sublist(0, ((gridSize * gridSize) / 2).toInt()),
+    ]..shuffle();
+    cardFlipped = List.generate(gridSize * gridSize, (index) => false);
+    matched = List.generate(gridSize * gridSize, (index) => false);
     numberOfSteps = 0;
     firstIndex = null;
     processing = false;
@@ -48,7 +72,6 @@ class _MemoryMatchState extends State<MemoryMatch> {
 
   void _checkForWin() {
     if (matched.every((isMatched) => isMatched)) {
-      print('game over');
       _showWinDialog();
     }
   }
@@ -191,135 +214,131 @@ class _MemoryMatchState extends State<MemoryMatch> {
         children: [
           Column(
             children: [
-              Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 12.0,
-                ),
-                padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primaryContainer.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(20.0),
-                  border: Border.all(
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 12.0,
+                  ),
+
+                  padding: const EdgeInsets.all(16.0),
+
+                  decoration: BoxDecoration(
                     color: Theme.of(
                       context,
-                    ).colorScheme.primary.withValues(alpha: 0.5),
-                    width: 2.0,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    // Header Section
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
-                          child: const Icon(
-                            Icons.psychology,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Memory Trainer',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Text(
-                                'Find all pairs with the fewest moves!',
-                                style: TextStyle(fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                    border: Border.all(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.5),
+                      width: 2.0,
                     ),
-                    const SizedBox(height: 16),
+                    borderRadius: BorderRadius.circular(20.0),
+                  ),
 
-                    // Stats Section
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surface.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(20.0),
-                        border: Border.all(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.2),
-                          width: 2.0,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  child: Column(
+                    children: [
+                      Row(
                         children: [
-                          // Move Counter
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.touch_app,
-                                color: Theme.of(context).colorScheme.primary,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Moves: $numberOfSteps',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
+                          CircleAvatar(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                            child: const Icon(
+                              Icons.psychology,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                           ),
-                          // Divider
-                          Container(
-                            width: 1,
-                            height: 20,
-                            color: Colors.grey.withValues(alpha: 0.3),
-                          ),
-                          // Progress Indicator
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.extension,
-                                color: Theme.of(context).colorScheme.secondary,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Pairs: ${matched.where((m) => m).length ~/ 2} / 8',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                          const SizedBox(width: 12.0),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Memory Trainer',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16.0,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                Text(
+                                  'Find all pairs with the fewest moves!',
+                                  style: TextStyle(fontSize: 12.0),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 16.0),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surface.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(20.0),
+                          border: Border.all(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.2),
+                            width: 2.0,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.touch_app,
+                                  color: Theme.of(context).colorScheme.primary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8.0),
+                                Text(
+                                  'Moves: $numberOfSteps',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Container(
+                              width: 1.5,
+                              height: 24,
+                              color: Theme.of(
+                                context,
+                              ).dividerColor.withValues(alpha: 0.3),
+                            ),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.extension,
+                                  color: Theme.of(context).colorScheme.primary,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8.0),
+                                Text(
+                                  'Pairs: ${matched.where((m) => m).length ~/ 2} / ${((gridSize * gridSize) / 2).toInt()}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-
               //main grid
               Expanded(
-                flex: 10,
+                flex: 4,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 450),
                   child: Padding(
@@ -329,11 +348,11 @@ class _MemoryMatchState extends State<MemoryMatch> {
                         shrinkWrap: true,
                         physics: NeverScrollableScrollPhysics(),
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
+                          crossAxisCount: gridSize,
                           crossAxisSpacing: 8,
                           mainAxisSpacing: 8,
                         ),
-                        itemCount: 16,
+                        itemCount: gridSize * gridSize,
                         itemBuilder: (context, i) {
                           return GestureDetector(
                             onTap: () {
