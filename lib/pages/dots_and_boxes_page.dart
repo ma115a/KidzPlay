@@ -296,187 +296,185 @@ class _DotsAndBoxesState extends State<DotsAndBoxes>
       ),
       body: Column(
         children: [
-          Expanded(
-            flex: 1,
-            child: Center(
-              child: Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 12.0,
-                ),
-                padding: const EdgeInsets.all(16.0),
-                decoration: BoxDecoration(
+          Center(
+            child: Container(
+              margin: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 12.0,
+              ),
+              padding: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(
+                color: Theme.of(
+                  context,
+                ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(20.0),
+                border: Border.all(
                   color: Theme.of(
                     context,
-                  ).colorScheme.primaryContainer.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(20.0),
-                  border: Border.all(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.5),
-                    width: 2.0,
-                  ),
+                  ).colorScheme.primary.withValues(alpha: 0.5),
+                  width: 2.0,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        child: Icon(
+                          Icons.grid_4x4,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12.0),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Dots & Boxes',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16.0,
+                              ),
+                            ),
+                            Text(
+                              'Connect the dots to claim your territory!',
+                              style: TextStyle(fontSize: 12.0),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16.0),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8.0,
+                      horizontal: 12.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surface.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(20.0),
+                      border: Border.all(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withValues(alpha: 0.2),
+                        width: 2.0,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        CircleAvatar(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
-                          child: Icon(
-                            Icons.grid_4x4,
-                            color: Colors.white,
-                            size: 20,
+                        // Player 1 Score
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.person,
+                              color: Colors.blue,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'P1: $player1Score',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _currentPlayer == 1
+                                ? Colors.blue.withValues(alpha: 0.2)
+                                : Colors.red.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _currentPlayer == 1 ? "P1 Turn" : "P2 Turn",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: _currentPlayer == 1
+                                  ? Colors.blue
+                                  : Colors.red,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 12.0),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Dots & Boxes',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16.0,
-                                ),
+
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.person,
+                              color: Colors.red,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'P2: $player2Score',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
                               ),
-                              Text(
-                                'Connect the dots to claim your territory!',
-                                style: TextStyle(fontSize: 12.0),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16.0),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8.0,
-                        horizontal: 12.0,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surface.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(20.0),
-                        border: Border.all(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.2),
-                          width: 2.0,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // Player 1 Score
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.person,
-                                color: Colors.blue,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'P1: $player1Score',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _currentPlayer == 1
-                                  ? Colors.blue.withValues(alpha: 0.2)
-                                  : Colors.red.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              _currentPlayer == 1 ? "P1 Turn" : "P2 Turn",
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: _currentPlayer == 1
-                                    ? Colors.blue
-                                    : Colors.red,
-                              ),
-                            ),
-                          ),
-
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.person,
-                                color: Colors.red,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'P2: $player2Score',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
           Expanded(
             flex: 3,
-            child: Center(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  double width = constraints.maxWidth;
-                  double margin = 30.0;
-                  double spacing = (width - (margin * 2)) / _cols;
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 550),
+              child: Center(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    double width = constraints.maxWidth;
+                    double margin = 30.0;
+                    double spacing = (width - (margin * 2)) / _cols;
 
-                  return GestureDetector(
-                    onTapUp: (details) =>
-                        _handleTap(details.localPosition, spacing, margin),
-                    child: AnimatedBuilder(
-                      animation: _lineController,
-                      builder: (context, child) => AspectRatio(
-                        aspectRatio: 1.0,
-                        child: CustomPaint(
-                          painter: DotsAndBoxesPainter(
-                            boxOwners: _boxOwners,
-                            horizontalLines: _horizontalLines,
-                            verticalLines: _verticalLines,
-                            rows: _rows,
-                            cols: _cols,
-                            margin: margin,
-                            currentPlayer: _currentPlayer,
-                            lastMoveIndex: _lastMoveIndex,
-                            isVertical: _lastMoveIsVertical,
-                            animationValue: _lineController.value,
-                            isResetting: _isResetting,
+                    return GestureDetector(
+                      onTapUp: (details) =>
+                          _handleTap(details.localPosition, spacing, margin),
+                      child: AnimatedBuilder(
+                        animation: _lineController,
+                        builder: (context, child) => AspectRatio(
+                          aspectRatio: 1.0,
+                          child: CustomPaint(
+                            painter: DotsAndBoxesPainter(
+                              boxOwners: _boxOwners,
+                              horizontalLines: _horizontalLines,
+                              verticalLines: _verticalLines,
+                              rows: _rows,
+                              cols: _cols,
+                              margin: margin,
+                              currentPlayer: _currentPlayer,
+                              lastMoveIndex: _lastMoveIndex,
+                              isVertical: _lastMoveIsVertical,
+                              animationValue: _lineController.value,
+                              isResetting: _isResetting,
+                            ),
+                            size: Size.infinite,
                           ),
-                          size: Size.infinite,
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),

@@ -174,7 +174,7 @@ class SettingsPage extends StatelessWidget {
                     builder: (context, currentSize, child) {
                       return SegmentedButton(
                         segments: [
-                          ButtonSegment(value: 4, label: const Text('4x4')),
+                          ButtonSegment(value: 5, label: const Text('5x5')),
                           ButtonSegment(value: 6, label: const Text('6x6')),
                         ],
                         selected: {currentSize},

@@ -135,11 +135,11 @@ class _HomePageState extends State<HomePage> {
           SliverPadding(
             padding: const EdgeInsets.all(24.0),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 500,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 1.5,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                mainAxisExtent: 240,
               ),
               delegate: SliverChildBuilderDelegate((context, index) {
                 final game = games[index];

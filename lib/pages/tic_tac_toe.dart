@@ -346,75 +346,83 @@ class _TicTacToeState extends State<TicTacToe> {
                 ),
               ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0),
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 1.0,
-                      child: Stack(
-                        children: [
-                          Container(
-                            color: Theme.of(
-                              context,
-                            ).dividerColor.withValues(alpha: 0.8),
-                            child: GridView.builder(
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3,
-                                    crossAxisSpacing: 4,
-                                    mainAxisSpacing: 4,
-                                    childAspectRatio: 1.0,
-                                  ),
-                              itemCount: 9,
-                              shrinkWrap: true,
-                              padding: EdgeInsets.zero,
-                              physics: NeverScrollableScrollPhysics(),
-                              itemBuilder: (context, i) => Material(
-                                color: Theme.of(context).colorScheme.surface,
-                                child: InkWell(
-                                  onTap:
-                                      (_board[i] != '' ||
-                                          winnerSymbol != '' ||
-                                          _isResetting ||
-                                          (_vsComputer &&
-                                              !xTurn)) // Only block 'O' turn if it's the computer
-                                      ? null
-                                      : () => _handleTap(i),
-                                  radius: 32.0,
-                                  splashColor: xTurn
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.secondaryContainer
-                                      : Theme.of(
-                                          context,
-                                        ).colorScheme.tertiaryContainer,
-                                  highlightColor: xTurn
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.secondaryContainer
-                                      : Theme.of(
-                                          context,
-                                        ).colorScheme.tertiaryContainer,
-                                  child: Center(
-                                    child: AnimatedTicTacToeSymbol(
-                                      key: ValueKey('cell_${i}'),
-                                      isResetting: _isResetting,
-                                      symbol: _board[i],
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 550),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18.0,
+                      vertical: 18.0,
+                    ),
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: 1.0,
+                        child: Stack(
+                          children: [
+                            Container(
+                              color: Theme.of(
+                                context,
+                              ).dividerColor.withValues(alpha: 0.8),
+                              child: GridView.builder(
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 3,
+                                      crossAxisSpacing: 4,
+                                      mainAxisSpacing: 4,
+                                      childAspectRatio: 1.0,
+                                    ),
+                                itemCount: 9,
+                                shrinkWrap: true,
+                                padding: EdgeInsets.zero,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemBuilder: (context, i) => Material(
+                                  color: Theme.of(context).colorScheme.surface,
+                                  child: InkWell(
+                                    onTap:
+                                        (_board[i] != '' ||
+                                            winnerSymbol != '' ||
+                                            _isResetting ||
+                                            (_vsComputer &&
+                                                !xTurn)) // Only block 'O' turn if it's the computer
+                                        ? null
+                                        : () => _handleTap(i),
+                                    radius: 32.0,
+                                    splashColor: xTurn
+                                        ? Theme.of(
+                                            context,
+                                          ).colorScheme.secondaryContainer
+                                        : Theme.of(
+                                            context,
+                                          ).colorScheme.tertiaryContainer,
+                                    highlightColor: xTurn
+                                        ? Theme.of(
+                                            context,
+                                          ).colorScheme.secondaryContainer
+                                        : Theme.of(
+                                            context,
+                                          ).colorScheme.tertiaryContainer,
+                                    child: Center(
+                                      child: AnimatedTicTacToeSymbol(
+                                        key: ValueKey('cell_${i}'),
+                                        isResetting: _isResetting,
+                                        symbol: _board[i],
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          if (winLine.isNotEmpty)
-                            IgnorePointer(
-                              child: WinLineTicTacToe(
-                                winLine: winLine,
-                                lineColor: Theme.of(context).colorScheme.error,
-                                isResseting: _isResetting,
+                            if (winLine.isNotEmpty)
+                              IgnorePointer(
+                                child: WinLineTicTacToe(
+                                  winLine: winLine,
+                                  lineColor: Theme.of(
+                                    context,
+                                  ).colorScheme.error,
+                                  isResseting: _isResetting,
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
