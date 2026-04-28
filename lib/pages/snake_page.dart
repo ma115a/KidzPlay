@@ -239,7 +239,7 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
             }
           }
         });
-    // _moveController.forward();
+    _moveController.forward();
   }
 
   @override
