@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:brain_bites/components/pulsing_circle.dart';
 import 'package:brain_bites/helper/snake_painter.dart';
 import 'package:brain_bites/settings_state.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,20 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
 
   Offset _food = Offset(10, 10);
   Offset? _previousTail;
+  final Map<String, Color> _fruitMap = {
+    "🍎": Colors.redAccent,
+    "🍇": Colors.purpleAccent,
+    "🍓": Colors.pinkAccent,
+    "🍒": Colors.red,
+    "🍍": Colors.amber,
+    "🥑": Colors.lightGreenAccent,
+    "🍊": Colors.orangeAccent,
+    "🍋": Colors.yellow,
+    "🍉": Colors.greenAccent,
+    "🫐": Colors.blueAccent,
+  };
+  String _currentFoodEmoji = "🍎";
+  Color _currentPulseColor = Colors.redAccent;
 
   late AnimationController _moveController;
   late AnimationController _wobbleController;
@@ -49,7 +64,40 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
 
     setState(() {
       _food = newFood;
+      _currentFoodEmoji = _fruitMap.keys.elementAt(
+        _random.nextInt(_fruitMap.length),
+      );
+      _currentPulseColor = _fruitMap[_currentFoodEmoji]!;
     });
+  }
+
+  Widget _buildFood(double cellSize) {
+    return Positioned(
+      left: _food.dx * cellSize,
+      top: _food.dy * cellSize,
+      height: cellSize,
+      width: cellSize,
+      child: animationsEnabled.value
+          ? PulsingCircle(
+              size: cellSize * 0.8,
+              color: _currentPulseColor,
+              duration: const Duration(milliseconds: 1500),
+              maxProgressScale: 0.5,
+              staticWidget: Center(
+                child: Text(
+                  _currentFoodEmoji,
+                  style: TextStyle(fontSize: cellSize * 0.7),
+                ),
+              ),
+              circleAlpha: 0.7,
+            )
+          : Center(
+              child: Text(
+                _currentFoodEmoji,
+                style: TextStyle(fontSize: cellSize * 0.7),
+              ),
+            ),
+    );
   }
 
   void _showEndDialog() {
@@ -191,7 +239,7 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
             }
           }
         });
-    _moveController.forward();
+    // _moveController.forward();
   }
 
   @override
@@ -389,48 +437,55 @@ class _RetroSnakeState extends State<RetroSnake> with TickerProviderStateMixin {
                             padding: const EdgeInsets.all(8.0),
                             child: AspectRatio(
                               aspectRatio: 1.0,
-                              child: Stack(
-                                children: [
-                                  GridView.builder(
-                                    shrinkWrap: true,
-                                    physics: NeverScrollableScrollPhysics(),
-                                    gridDelegate:
-                                        SliverGridDelegateWithFixedCrossAxisCount(
-                                          crossAxisCount: _colCount,
-                                        ),
-                                    itemCount: _rowCount * _colCount,
-                                    itemBuilder: (context, i) {
-                                      Color color = Theme.of(
-                                        context,
-                                      ).colorScheme.secondaryContainer;
-                                      return Container(
-                                        margin: const EdgeInsets.all(1),
-                                        color: color,
-                                      );
-                                    },
-                                  ),
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final cellSize =
+                                      constraints.maxWidth / _colCount;
+                                  return Stack(
+                                    children: [
+                                      GridView.builder(
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        gridDelegate:
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                              crossAxisCount: _colCount,
+                                            ),
+                                        itemCount: _rowCount * _colCount,
+                                        itemBuilder: (context, i) {
+                                          Color color = Theme.of(
+                                            context,
+                                          ).colorScheme.secondaryContainer;
+                                          return Container(
+                                            margin: const EdgeInsets.all(1),
+                                            color: color,
+                                          );
+                                        },
+                                      ),
 
-                                  AnimatedBuilder(
-                                    animation: Listenable.merge([
-                                      _moveController,
-                                      _wobbleController,
-                                    ]),
-                                    builder: (context, child) {
-                                      return CustomPaint(
-                                        size: Size.infinite,
-                                        painter: SnakePainter(
-                                          _snake,
-                                          _wobbleController.value,
-                                          _moveController.value,
-                                          _direction,
-                                          Colors.green,
-                                          _food,
-                                          _previousTail,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ],
+                                      AnimatedBuilder(
+                                        animation: Listenable.merge([
+                                          _moveController,
+                                          _wobbleController,
+                                        ]),
+                                        builder: (context, child) {
+                                          return CustomPaint(
+                                            size: Size.infinite,
+                                            painter: SnakePainter(
+                                              _snake,
+                                              _wobbleController.value,
+                                              _moveController.value,
+                                              _direction,
+                                              Colors.green,
+                                              _food,
+                                              _previousTail,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      _buildFood(cellSize),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
                           ),

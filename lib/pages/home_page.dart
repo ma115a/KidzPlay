@@ -87,6 +87,12 @@ class _HomePageState extends State<HomePage> {
         delay: delay ?? Duration.zero,
         duration: duration,
         maxProgressScale: maxProgressScale,
+        staticWidget: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        circleAlpha: 0.12,
       ),
     );
   }

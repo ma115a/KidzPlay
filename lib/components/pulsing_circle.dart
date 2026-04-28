@@ -7,6 +7,8 @@ class PulsingCircle extends StatefulWidget {
   final Duration delay;
   final Duration duration;
   final double maxProgressScale;
+  final Widget staticWidget;
+  final double circleAlpha;
   const PulsingCircle({
     super.key,
     required this.size,
@@ -14,6 +16,8 @@ class PulsingCircle extends StatefulWidget {
     this.delay = Duration.zero,
     required this.duration,
     required this.maxProgressScale,
+    required this.staticWidget,
+    required this.circleAlpha,
   });
   @override
   State<PulsingCircle> createState() => _PulsingCircleState();
@@ -24,7 +28,6 @@ class _PulsingCircleState extends State<PulsingCircle> {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Define the static circle ONCE at the top level
     final staticCircle = Container(
       width: widget.size,
       height: widget.size,
@@ -34,7 +37,6 @@ class _PulsingCircleState extends State<PulsingCircle> {
     return ValueListenableBuilder<bool>(
       valueListenable: animationsEnabled,
       builder: (context, enabled, _) {
-        // If disabled, just return the static circle immediately
         if (!enabled) return staticCircle;
 
         final int animationMs = widget.duration.inMilliseconds;
@@ -70,18 +72,16 @@ class _PulsingCircleState extends State<PulsingCircle> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: widget.color.withValues(
-                              alpha: 0.12,
-                            ), // Subtle ring color
-                            width:
-                                2.0, // Adjust thickness for a "thicker" or "thinner" ripple
+                              alpha: widget.circleAlpha,
+                            ),
+                            width: 2.0,
                           ),
                         ),
                       ),
                     ),
                   ),
 
-                // THE STATIC CIRCLE: Placed on top, never moves, never fades
-                staticCircle,
+                widget.staticWidget,
               ],
             );
           },
