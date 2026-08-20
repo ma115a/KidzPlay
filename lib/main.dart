@@ -1,6 +1,8 @@
 import 'package:brain_bites/settings_state.dart';
 import 'package:flutter/material.dart';
 import 'package:brain_bites/pages/home_page.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,8 +34,19 @@ class MyApp extends StatelessWidget {
             ),
           ),
           home: HomePage(),
+          scrollBehavior: AppScrollBehavior(),
         );
       },
     );
   }
+}
+
+class AppScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.unknown,
+    PointerDeviceKind.stylus,
+  };
 }
