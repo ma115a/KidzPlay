@@ -1,4 +1,4 @@
-package com.example.kidz_play
+package com.example.brain_bites
 
 import io.flutter.embedding.android.FlutterActivity
 

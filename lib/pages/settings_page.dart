@@ -101,7 +101,7 @@ class SettingsPage extends StatelessWidget {
                     return SwitchListTile(
                       title: const Text('Enable animations'),
                       subtitle: const Text(
-                        'Turn of for less stress on the eyes',
+                        'Turn off for less stress on the eyes',
                       ),
                       secondary: Icon(
                         isEnabled ? Icons.animation : Icons.play_disabled,
@@ -162,7 +162,7 @@ class SettingsPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'Darts & Boxes Grid Size',
+                    'Dots & Boxes Grid Size',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16.0,

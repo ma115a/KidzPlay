@@ -22,7 +22,7 @@ class AppSettings {
 
   static Future init() async {
     _prefs = await SharedPreferences.getInstance();
-    animationsEnabled.value = _prefs.getBool('animations_enabled') ?? false;
+    animationsEnabled.value = _prefs.getBool('animations_enabled') ?? true;
 
     String savedTheme = _prefs.getString('theme_mode') ?? 'system';
     themeModeNotifier.value = ThemeMode.values.firstWhere(

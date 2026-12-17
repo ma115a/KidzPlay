@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "kidz_play" "\0"
+            VALUE "FileDescription", "brain_bites" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "kidz_play" "\0"
+            VALUE "InternalName", "brain_bites" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "kidz_play.exe" "\0"
-            VALUE "ProductName", "kidz_play" "\0"
+            VALUE "OriginalFilename", "brain_bites.exe" "\0"
+            VALUE "ProductName", "brain_bites" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

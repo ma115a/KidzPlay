@@ -36,16 +36,6 @@ class SnakePainter extends CustomPainter {
     final double cellW = size.width / 15;
     final double cellH = size.height / 15;
 
-    // final foodPaint = Paint()..color = Colors.redAccent;
-
-    // double pulse = sin(wobbleProgress * pi * 2) * 2.0;
-
-    // canvas.drawCircle(
-    //   Offset(food.dx * cellW + (cellW / 2), food.dy * cellH + (cellH / 2)),
-    //   (cellW / 2) - 4 + (animationsEnabled.value ? pulse : 0),
-    //   foodPaint,
-    // );
-
     List<Offset> points = [];
     for (int i = 0; i < snake.length; i++) {
       double x, y;

@@ -1,6 +1,6 @@
 {
-    "name": "kidz_play",
-    "short_name": "kidz_play",
+    "name": "brain_bites",
+    "short_name": "brain_bites",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
